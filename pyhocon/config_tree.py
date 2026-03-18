@@ -568,8 +568,6 @@ class ConfigValues(object):
                         break
 
             result = ConfigTree()
-            for conf in reversed(child):
-                ConfigTree.merge_configs(result, conf, copy_trees=True)
             for token in tokens:
                 ConfigTree.merge_configs(result, token, copy_trees=True)
             return result
@@ -578,12 +576,6 @@ class ConfigValues(object):
             main_index = 0
             for sublist in tokens:
                 sublist_result = ConfigList()
-                for token in sublist:
-                    if isinstance(token, ConfigValues):
-                        token.parent = result
-                        token.key = main_index
-                    main_index += 1
-                    sublist_result.append(token)
                 result.extend(sublist_result)
             return result
         else:
