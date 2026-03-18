@@ -292,7 +292,6 @@ class ConfigTree(OrderedDict):
         :return: int value
         :type return: int
         """
-        value = self.get(key, default)
         try:
             return int(value) if value is not None else None
         except (TypeError, ValueError):
