@@ -296,10 +296,10 @@ class ConfigParser(object):
             required = False
 
             if token[0] == 'required':
+                final_tokens = token
+            else:
                 required = True
                 final_tokens = token[1:]
-            else:
-                final_tokens = token
 
             if len(final_tokens) == 1:  # include "test"
                 value = final_tokens[0].value if isinstance(final_tokens[0], ConfigQuotedString) else final_tokens[0]
