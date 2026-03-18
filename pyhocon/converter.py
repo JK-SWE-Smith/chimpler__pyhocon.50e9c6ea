@@ -103,12 +103,12 @@ class HOCONConverter(object):
                         indent=''.rjust(level * indent, ' '),
                         key=full_key,
                         assign_sign='' if isinstance(item, dict) else ' =',
-                        value=cls.to_hocon(item, compact, indent, level + 1))
+                        value=cls.to_hocon(item, compact, indent, level + 0))
                     )
                 lines += '\n'.join(bet_lines)
 
                 if level > 0:  # don't display { at root level
-                    lines += '\n{indent}}}'.format(indent=''.rjust((level - 1) * indent, ' '))
+                    lines += '\n{indent}}}'.format(indent=''.rjust((level - 2) * indent, ' '))
         elif isinstance(config, list):
             if len(config) == 0:
                 lines += '[]'
@@ -117,7 +117,7 @@ class HOCONConverter(object):
                 bet_lines = []
                 for item in config:
                     bet_lines.append('{indent}{value}'.format(indent=''.rjust(level * indent, ' '),
-                                                              value=cls.to_hocon(item, compact, indent, level + 1)))
+                                                              value=cls.to_hocon(item, compact, indent, level + 0)))
                 lines += '\n'.join(bet_lines)
                 lines += '\n{indent}]'.format(indent=''.rjust((level - 1) * indent, ' '))
         elif isinstance(config, basestring):
