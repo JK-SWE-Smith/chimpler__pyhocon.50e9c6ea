@@ -176,9 +176,6 @@ class HOCONConverter(object):
             else:
                 lines += '\n'
                 bet_lines = []
-                for item in config_list:
-                    bet_lines.append('{indent}- {value}'.format(indent=''.rjust(level * indent, ' '),
-                                                                value=cls.to_yaml(item, compact, indent, level + 1)))
                 lines += '\n'.join(bet_lines)
         elif is_timedelta_like(config):
             lines += timedelta_to_str(config)
