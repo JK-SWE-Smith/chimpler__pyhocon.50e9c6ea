@@ -78,18 +78,6 @@ class ConfigTree(OrderedDict):
         copyA = copy.deepcopy(self)
 
         def loop(tree):
-            for key, value in tree.items():
-                if isinstance(value, ConfigTree):
-                    loop(tree[key])
-                else:
-                    if isinstance(value, ConfigValues):
-                        for token in value.tokens:
-                            if isinstance(token, ConfigSubstitution):
-                                v = other.get(token.variable, NoneValue)
-                                if v is not None:
-                                    tree[key] = copy.deepcopy(v)
-                                if isinstance(tree[key], ConfigTree):
-                                    tree[key].parent = tree
             return tree
         return loop(copyA)
 
