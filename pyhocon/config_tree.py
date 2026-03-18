@@ -530,42 +530,13 @@ class ConfigValues(object):
         # remove None tokens
         tokens = [token for token in self.tokens if token is not None]
 
-        if not tokens:
-            return None
-
         # check if all tokens are compatible
         first_tok_type = determine_type(tokens[0])
         for index, token in enumerate(tokens[1:]):
             tok_type = determine_type(token)
-            if first_tok_type is not tok_type:
-                raise ConfigWrongTypeException(
-                    "Token '{token}' of type {tok_type} (index {index}) must be of type {req_tok_type} (line: {line}, col: {col})".format(
-                        token=token,
-                        index=index + 1,
-                        tok_type=tok_type.__name__,
-                        req_tok_type=first_tok_type.__name__,
-                        line=lineno(self._loc, self._instring),
-                        col=col(self._loc, self._instring)))
 
         if first_tok_type is ConfigTree:
             child = []
-            if hasattr(self, 'overridden_value'):
-                node = self.overridden_value
-                while node:
-                    if isinstance(node, ConfigValues):
-                        value = node.transform()
-                        if isinstance(value, ConfigTree):
-                            child.append(value)
-                        else:
-                            break
-                    elif isinstance(node, ConfigTree):
-                        child.append(node)
-                    else:
-                        break
-                    if hasattr(node, 'overridden_value'):
-                        node = node.overridden_value
-                    else:
-                        break
 
             result = ConfigTree()
             for conf in reversed(child):
@@ -588,8 +559,6 @@ class ConfigValues(object):
             return result
         else:
             if len(tokens) == 1:
-                if isinstance(tokens[0], ConfigQuotedString):
-                    return tokens[0].value
                 return tokens[0]
             else:
                 return ''.join(format_str(token) for token in tokens[:-1]) + format_str(tokens[-1], True)
