@@ -272,13 +272,22 @@ class ConfigParser(object):
         SUBSTITUTION_PATTERN = r"\$\{(?P<optional>\?)?(?P<variable>[^}]+)\}(?P<ws>[ \t]*)"
 
         def create_substitution(instring, loc, token):
-            # remove the ${ and }
-            match = re.match(SUBSTITUTION_PATTERN, token[0])
-            variable = match.group('variable')
-            ws = match.group('ws')
-            optional = match.group('optional') == '?'
-            substitution = ConfigSubstitution(variable, optional, ws, instring, loc)
-            return substitution
+            """TODO: Implement this function"""
+            # Parse the token to extract variable and optional flag
+            # Token is like ${variable} or ${?variable}
+            token_str = token[0]
+            optional = token_str.startswith('${?')
+            if optional:
+                # Extract variable name between ${? and }
+                variable = token_str[3:-1]
+            else:
+                # Extract variable name between ${ and }
+                variable = token_str[2:-1]
+    
+            # Get trailing whitespace
+            ws = token_str[-1] if token_str[-1] in ' \t' else ''
+    
+            return ConfigSubstitution(variable, optional, ws, False, loc)
 
         # ${path} or ${?path} for optional substitution
         STRING_PATTERN = '"(?P<value>(?:[^"\\\\]|\\\\.)*)"(?P<ws>[ \t]*)'
