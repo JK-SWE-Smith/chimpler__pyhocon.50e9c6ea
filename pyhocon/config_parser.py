@@ -619,90 +619,67 @@ class ConfigParser(object):
 
     @classmethod
     def resolve_substitutions(cls, config, accept_unresolved=False):
-        has_unresolved = False
+        """Resolve substitutions in the config
+    
+        :param config: ConfigTree to resolve substitutions in
+        :param accept_unresolved: if True, don't raise exception on unresolved substitutions
+        :return: True if there are unresolved substitutions, False otherwise
+        """
+        max_resolution_iterations = 1000
+        for iteration in range(max_resolution_iterations):
+            # find all substitutions
+            substitutions = cls._find_substitutions(config)
+        
+            if not substitutions:
+                # no more substitutions to resolve
+                return False
+        
+            # try to resolve each substitution
+            has_unresolved = False
+            for substitution in substitutions:
+                # skip if already resolved
+                if substitution.resolved:
+                    continue
+            
+                # resolve the variable
+                is_resolved, resolved_value = cls._resolve_variable(config, substitution)
+            
+                if is_resolved:
+                    # perform the substitution
+                    unresolved, new_substitutions, result = cls._do_substitute(substitution, resolved_value)
+                    if unresolved:
+                        has_unresolved = True
+                else:
+                    if substitution.optional:
+                        # optional substitution that couldn't be resolved
+                        # set to None
+                        cls._do_substitute(substitution, None, False)
+                    else:
+                        has_unresolved = True
+        
+            if not has_unresolved:
+                return False
+    
+        # Handle self-references after the main resolution loop
         cls._fixup_self_references(config, accept_unresolved)
+    
+        # Check for any remaining unresolved substitutions
         substitutions = cls._find_substitutions(config)
-        if len(substitutions) > 0:
-            any_unresolved = True
-            _substitutions = []
-            cache = {}
-            while any_unresolved and len(substitutions) > 0 and set(substitutions) != set(_substitutions):
-                any_unresolved = False
-                _substitutions = substitutions[:]
-
-                for substitution in _substitutions:
-                    unresolved = False
-                    overridden_value = substitution.parent.overridden_value
-                    if isinstance(overridden_value, ConfigValues):
-                        overridden_value = overridden_value.transform()
-                    # If this substitution is an override, and the parent is still being processed,
-                    # skip this entry, it will be processed on the next loop.
-                    if overridden_value in [s.parent for s in substitutions]:
-                        continue
-
-                    is_optional_resolved, resolved_value = cls._resolve_variable(config, substitution)
-
-                    if isinstance(resolved_value, ConfigValues) :
-                        resolved_value = resolved_value.transform()
-                        value_to_be_substitute = resolved_value
-                        if overridden_value and not isinstance(overridden_value, ConfigValues):
-                                value_to_be_substitute = overridden_value
-                        unresolved, _, _ = cls._do_substitute(substitution, value_to_be_substitute, is_optional_resolved)
-
-                        any_unresolved = unresolved or any_unresolved
-                        if not unresolved and substitution in substitutions:
-                            substitutions.remove(substitution)
-                        continue
-
-                    if isinstance(resolved_value, ConfigValues) and isinstance(overridden_value, ConfigValues):
-                        any_unresolved = True
-                        continue
-
-                    cache_values = []
-                    if isinstance(overridden_value, ConfigValues):
-                        cache_values = cache.get(substitution)
-                        if cache_values is None:
-                            continue
-
-                    if not isinstance(resolved_value, ConfigValues):
-                        cache_values.append(substitution)
-                        overrides = [s for s in substitutions if s.parent.overridden_value == substitution.parent]
-                        if len(overrides) > 0:
-                            for o in overrides:
-                                values = cache.get(o) if cache.get(o) is not None else []
-                                values.extend(cache_values)
-                                cache[o] = values
-                            substitutions.remove(substitution)
-                            continue
-
-                    for s in cache_values:
-                        is_optional_resolved, resolved_value = cls._resolve_variable(config, s)
-                        # if the substitution is optional
-                        if not is_optional_resolved and s.optional:
-                            resolved_value = None
-                        unresolved, new_subs, _ = cls._do_substitute(s, resolved_value, is_optional_resolved)
-                        if s in substitutions:
-                            substitutions.remove(s)
-                        # Detected substitutions may already be listed to process
-                        new_subs = [n for n in new_subs if n not in (substitutions, cache_values)]
-                        substitutions.extend(new_subs)
-                    any_unresolved = unresolved or any_unresolved
-
-                    if len(cache_values) == 0:
-                        any_unresolved = True
-
-            cls._final_fixup(config)
-            if any_unresolved:
-                has_unresolved = True
-                if not accept_unresolved:
-                    raise ConfigSubstitutionException("Cannot resolve {variables}. Check for cycles.".format(
-                        variables=', '.join('${{{variable}}}: (line: {line}, col: {col})'.format(
-                            variable=substitution.variable,
-                            line=lineno(substitution.loc, substitution.instring),
-                            col=col(substitution.loc, substitution.instring)) for substitution in substitutions)))
-
-        cls._final_fixup(config)
-        return has_unresolved
+        if substitutions:
+            if accept_unresolved:
+                return True
+            else:
+                # There are unresolved substitutions and we're not accepting them
+                # Find one to report in the error
+                for substitution in substitutions:
+                    if not substitution.resolved:
+                        raise ConfigSubstitutionException(
+                            "Cannot resolve variable ${{{variable}}} (line: {line}, col: {col})".format(
+                                variable=substitution.variable,
+                                line=lineno(substitution.loc, substitution.instring),
+                                col=col(substitution.loc, substitution.instring)))
+    
+        return False
 
     @classmethod
     def resolve_package_path(cls, package_path):
