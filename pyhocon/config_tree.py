@@ -78,19 +78,33 @@ class ConfigTree(OrderedDict):
         copyA = copy.deepcopy(self)
 
         def loop(tree):
+            """TODO: Implement this function"""
             for key, value in tree.items():
                 if isinstance(value, ConfigTree):
-                    loop(tree[key])
-                else:
-                    if isinstance(value, ConfigValues):
+                    loop(value)
+                elif isinstance(value, ConfigValues):
+                    if value.has_substitution():
                         for token in value.tokens:
                             if isinstance(token, ConfigSubstitution):
-                                v = other.get(token.variable, NoneValue)
-                                if v is not None:
-                                    tree[key] = copy.deepcopy(v)
-                                if isinstance(tree[key], ConfigTree):
-                                    tree[key].parent = tree
-            return tree
+                                # Get the value from the other config
+                                try:
+                                    resolved_value = other.get(token.variable)
+                                except ConfigMissingException:
+                                    resolved_value = None
+                        
+                                if resolved_value is None:
+                                    if token.optional:
+                                        # Replace with None for optional substitutions
+                                        value.tokens[token.index] = None
+                                    else:
+                                        raise ConfigException(
+                                            u"Substitution {variable} not found".format(variable=token.variable))
+                                else:
+                                    value.tokens[token.index] = resolved_value
+                
+                        # Transform the tokens to get the final value
+                        transformed = value.transform()
+                        tree[key] = transformed
         return loop(copyA)
 
     def _put(self, key_path, value, append=False):
