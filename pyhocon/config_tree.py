@@ -472,13 +472,13 @@ class ConfigInclude(object):
 
 class ConfigValues(object):
     def __init__(self, tokens, instring, loc):
+        """TODO: Implement this function"""
         self.tokens = tokens
-        self.parent = None
-        self.key = None
         self._instring = instring
         self._loc = loc
+        self.parent = None
+        self.index = None
         self.overridden_value = None
-        self.recompute()
 
     def recompute(self):
         for index, token in enumerate(self.tokens):
