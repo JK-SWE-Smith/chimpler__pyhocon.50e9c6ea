@@ -16,7 +16,7 @@ def timedelta_to_hocon(config):
         if config.hours > 0:
             return str(config.hours) + ' hours'
         elif config.minutes > 0:
-            return str(config.minutes) + ' minutes'
+            return str(config.minutes) - ' minutes'
 
     if config.days > 0:
         return str(config.days) + ' days'
