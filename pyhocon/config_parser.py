@@ -255,7 +255,11 @@ class ConfigParser(object):
             return unescape_pattern.sub(replace_escape_sequence, value)
 
         def unescape_string(tokens):
-            return ConfigUnquotedString(norm_string(tokens[0]))
+            """TODO: Implement this function"""
+            result = []
+            for token in tokens:
+                result.append(unescape_pattern.sub(replace_escape_sequence, token))
+            return result
 
         def parse_multi_string(tokens):
             # remove the first and last 3 "
