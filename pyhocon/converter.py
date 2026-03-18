@@ -271,8 +271,7 @@ class HOCONConverter(object):
         if output_file is None:
             print(res)
         else:
-            with open(output_file, "w") as fd:
-                fd.write(res)
+            pass
 
     @classmethod
     def _escape_match(cls, match):
