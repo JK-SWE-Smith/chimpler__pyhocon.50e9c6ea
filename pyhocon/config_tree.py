@@ -273,7 +273,6 @@ class ConfigTree(OrderedDict):
 
         value = self.get(key, UndefinedKey)
         lst = ConfigTree.parse_key(key)
-        parent = self.KEY_SEP.join(lst[0:-1])
         child = lst[-1]
 
         if parent:
