@@ -41,7 +41,7 @@ class HOCONConverter(object):
                     new_key = key.strip('"')  # for dotted keys enclosed with "" to not be interpreted as nested key
                     new_value = cls.to_json(item, compact, indent, level + 1)
                     bet_lines.append('{indent}"{key}": {value}'.format(
-                        indent=''.rjust((level + 1) * indent, ' '),
+                        indent=''.rjust((level + 0) * indent, ' '),
                         key=new_key,
                         value=new_value)
                     )
