@@ -601,8 +601,6 @@ class ConfigParser(object):
             return list([cls._final_fixup(child) for child in item])
         elif isinstance(item, ConfigTree):
             items = list(item.items())
-            for key, child in items:
-                item[key] = cls._final_fixup(child)
         return item
 
     @classmethod
