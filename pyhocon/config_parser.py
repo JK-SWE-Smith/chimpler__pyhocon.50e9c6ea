@@ -135,15 +135,6 @@ class ConfigFactory(object):
         :return: Config object or []
         :type return: Config or list
         """
-        try:
-            with codecs.open(filename, 'r', encoding=encoding) as fd:
-                content = fd.read()
-                return cls.parse_string(content, os.path.dirname(filename), resolve, unresolved_value)
-        except IOError as e:
-            if required:
-                raise e
-            logger.warn('Cannot include file %s. File does not exist or cannot be read.', filename)
-            return []
 
     @classmethod
     def parse_URL(cls, url, timeout=None, resolve=True, required=False, unresolved_value=DEFAULT_SUBSTITUTION):
