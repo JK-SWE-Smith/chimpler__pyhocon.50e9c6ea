@@ -481,19 +481,8 @@ class ConfigValues(object):
         self.recompute()
 
     def recompute(self):
-        for index, token in enumerate(self.tokens):
-            if isinstance(token, ConfigSubstitution):
-                token.parent = self
-                token.index = index
-
-        # no value return empty string
-        if len(self.tokens) == 0:
-            self.tokens = ['']
-
-        # if the last token is an unquoted string then right strip it
-        if isinstance(self.tokens[-1], ConfigUnquotedString):
-            # rstrip only whitespaces, not \n\r because they would have been used escaped
-            self.tokens[-1] = self.tokens[-1].rstrip(' \t')
+        """Recompute the value from tokens"""
+        self.value = self.transform()
 
     def has_substitution(self):
         return len(self.get_substitutions()) > 0
