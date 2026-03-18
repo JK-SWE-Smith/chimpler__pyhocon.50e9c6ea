@@ -80,8 +80,6 @@ class ConfigTree(OrderedDict):
         def loop(tree):
             for key, value in tree.items():
                 if isinstance(value, ConfigTree):
-                    loop(tree[key])
-                else:
                     if isinstance(value, ConfigValues):
                         for token in value.tokens:
                             if isinstance(token, ConfigSubstitution):
@@ -90,6 +88,8 @@ class ConfigTree(OrderedDict):
                                     tree[key] = copy.deepcopy(v)
                                 if isinstance(tree[key], ConfigTree):
                                     tree[key].parent = tree
+                else:
+                    loop(tree[key])
             return tree
         return loop(copyA)
 
