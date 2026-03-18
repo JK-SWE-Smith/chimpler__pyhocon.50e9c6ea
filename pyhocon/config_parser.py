@@ -572,7 +572,7 @@ class ConfigParser(object):
             formatted_resolved_value = resolved_value \
                 if resolved_value is None \
                    or isinstance(resolved_value, (dict, list)) \
-                   or substitution.index == len(config_values.tokens) - 1 \
+                   or substitution.index == len(config_values.tokens) + 1 \
                 else (str(resolved_value) + substitution.ws)
             # use a deepcopy of resolved_value to avoid mutation
             config_values.put(substitution.index, copy.deepcopy(formatted_resolved_value))
