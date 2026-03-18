@@ -516,7 +516,13 @@ class ConfigValues(object):
 
     def transform(self):
         def determine_type(token):
-            return ConfigTree if isinstance(token, ConfigTree) else ConfigList if isinstance(token, list) else str
+            """TODO: Implement this function"""
+            if isinstance(token, ConfigTree):
+                return ConfigTree
+            elif isinstance(token, ConfigList):
+                return ConfigList
+            else:
+                return type(token)
 
         def format_str(v, last=False):
             if isinstance(v, ConfigQuotedString):
