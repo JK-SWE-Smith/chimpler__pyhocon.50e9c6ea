@@ -810,13 +810,11 @@ class ConfigTreeParser(TokenConverter):
                     operator = tokens[1].strip()
                     values = tokens[2:]
                 elif len(tokens) == 2:
-                    values = tokens[1:]
-                else:
                     raise ParseSyntaxException("Unknown tokens {tokens} received".format(tokens=tokens))
+                else:
+                    values = tokens[1:]
                 # empty string
                 if len(values) == 0:
-                    config_tree.put(key, '')
-                else:
                     value = values[0]
                     if isinstance(value, list) and operator == "+=":
                         value = ConfigValues([ConfigSubstitution(key, True, '', False, loc), value], False, loc)
@@ -825,8 +823,6 @@ class ConfigTreeParser(TokenConverter):
                         value = ConfigValues([ConfigSubstitution(key, True, '', True, loc), ' ' + value], True, loc)
                         config_tree.put(key, value, False)
                     elif isinstance(value, list):
-                        config_tree.put(key, value, False)
-                    else:
                         existing_value = config_tree.get(key, None)
                         parsed_key = ConfigTree.parse_key(key)
                         key = parsed_key[0]
@@ -849,4 +845,8 @@ class ConfigTreeParser(TokenConverter):
                                 config_tree.put(key, conf_value, False)
                         else:
                             config_tree.put(key, value, False)
+                    else:
+                        config_tree.put(key, value, False)
+                else:
+                    config_tree.put(key, '')
         return config_tree
