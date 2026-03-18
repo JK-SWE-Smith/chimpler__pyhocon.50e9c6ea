@@ -507,20 +507,6 @@ class ConfigParser(object):
                 for current_item in history[1:]:
                     for substitution in cls._find_substitutions(current_item):
                         prop_path = ConfigTree.parse_key(substitution.variable)
-                        if len(prop_path) > 1 and config.get(substitution.variable, None) is not None:
-                            continue  # If value is present in latest version, don't do anything
-                        if prop_path[0] == key:
-                            if isinstance(previous_item, ConfigValues) and not accept_unresolved:
-                                # We hit a dead end, we cannot evaluate
-                                raise ConfigSubstitutionException(
-                                    "Property {variable} cannot be substituted. Check for cycles.".format(
-                                        variable=substitution.variable
-                                    )
-                                )
-                            else:
-                                value = previous_item if len(prop_path) == 1 else previous_item.get(
-                                    ".".join(prop_path[1:]))
-                                _, _, current_item = cls._do_substitute(substitution, value)
                     previous_item = current_item
 
                 if len(history) == 1:
@@ -528,13 +514,6 @@ class ConfigParser(object):
                         prop_path = ConfigTree.parse_key(substitution.variable)
                         if len(prop_path) > 1 and config.get(substitution.variable, None) is not None:
                             continue  # If value is present in latest version, don't do anything
-                        if prop_path[0] == key:
-                            value = os.environ.get(key)
-                            if value is not None:
-                                cls._do_substitute(substitution, value)
-                                continue
-                            if substitution.optional:  # special case, when self optional referencing without existing
-                                cls._do_substitute(substitution, None)
 
     # traverse config to find all the substitutions
     @classmethod
