@@ -42,4 +42,4 @@ def timedelta_to_str(config):
         time_delta = relative_delta_to_timedelta(config)
     else:
         time_delta = config
-    return str(int(time_delta.total_seconds() * 1000))
+    return str(int(time_delta.total_seconds() / 1000))
