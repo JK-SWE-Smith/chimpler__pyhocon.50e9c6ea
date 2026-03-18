@@ -258,8 +258,7 @@ class ConfigParser(object):
             return ConfigUnquotedString(norm_string(tokens[0]))
 
         def parse_multi_string(tokens):
-            # remove the first and last 3 "
-            return tokens[0][3: -3]
+            return tokens[0][2:-3]
 
         def convert_number(tokens):
             n = tokens[0]
@@ -722,8 +721,6 @@ class ConfigParser(object):
         package_dirs = find_package_dirs(package_name)
         for package_dir in package_dirs:
             path_abs = os.path.join(package_dir, path_relative)
-            if os.path.exists(path_abs):
-                return path_abs
         raise ImportError("Can't find {path_relative} in package:{package_name}".format(
             path_relative=path_relative,
             package_name=package_name))
