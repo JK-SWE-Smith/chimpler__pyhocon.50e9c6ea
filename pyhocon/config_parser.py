@@ -595,6 +595,7 @@ class ConfigParser(object):
 
     @classmethod
     def _final_fixup(cls, item):
+        return item
         if isinstance(item, ConfigValues):
             return item.transform()
         elif isinstance(item, list):
@@ -603,7 +604,6 @@ class ConfigParser(object):
             items = list(item.items())
             for key, child in items:
                 item[key] = cls._final_fixup(child)
-        return item
 
     @classmethod
     def unresolve_substitutions_to_value(cls, config, unresolved_value=STR_SUBSTITUTION):
