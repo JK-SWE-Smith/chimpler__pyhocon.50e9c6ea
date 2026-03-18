@@ -245,12 +245,6 @@ class HOCONConverter(object):
             'hocon': cls.to_hocon,
         }
 
-        if output_format in converters:
-            return converters[output_format](config, compact, indent)
-        else:
-            raise Exception("Invalid format '{format}'. Format must be 'json', 'properties', 'yaml' or 'hocon'".format(
-                format=output_format))
-
     @classmethod
     def convert_from_file(cls, input_file=None, output_file=None, output_format='json', indent=2, compact=False):
         """Convert to json, properties or yaml
