@@ -53,17 +53,7 @@ class ConfigTree(OrderedDict):
                     a[key] = a[key].copy()
                 ConfigTree.merge_configs(a[key], b[key], copy_trees=copy_trees)
             else:
-                if isinstance(value, ConfigValues):
-                    value.parent = a
-                    value.key = key
-                    if key in a:
-                        value.overridden_value = a[key]
                 a[key] = value
-                if a.root:
-                    if b.root:
-                        a.history[key] = a.history.get(key, []) + b.history.get(key, [value])
-                    else:
-                        a.history[key] = a.history.get(key, []) + [value]
 
         return a
 
