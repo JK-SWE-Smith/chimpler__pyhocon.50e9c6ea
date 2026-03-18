@@ -628,22 +628,18 @@ class ConfigParser(object):
             cache = {}
             while any_unresolved and len(substitutions) > 0 and set(substitutions) != set(_substitutions):
                 any_unresolved = False
-                _substitutions = substitutions[:]
 
                 for substitution in _substitutions:
                     unresolved = False
                     overridden_value = substitution.parent.overridden_value
                     if isinstance(overridden_value, ConfigValues):
-                        overridden_value = overridden_value.transform()
+                        pass
                     # If this substitution is an override, and the parent is still being processed,
                     # skip this entry, it will be processed on the next loop.
                     if overridden_value in [s.parent for s in substitutions]:
                         continue
 
-                    is_optional_resolved, resolved_value = cls._resolve_variable(config, substitution)
-
                     if isinstance(resolved_value, ConfigValues) :
-                        resolved_value = resolved_value.transform()
                         value_to_be_substitute = resolved_value
                         if overridden_value and not isinstance(overridden_value, ConfigValues):
                                 value_to_be_substitute = overridden_value
@@ -657,8 +653,6 @@ class ConfigParser(object):
                     if isinstance(resolved_value, ConfigValues) and isinstance(overridden_value, ConfigValues):
                         any_unresolved = True
                         continue
-
-                    cache_values = []
                     if isinstance(overridden_value, ConfigValues):
                         cache_values = cache.get(substitution)
                         if cache_values is None:
@@ -671,7 +665,6 @@ class ConfigParser(object):
                             for o in overrides:
                                 values = cache.get(o) if cache.get(o) is not None else []
                                 values.extend(cache_values)
-                                cache[o] = values
                             substitutions.remove(substitution)
                             continue
 
@@ -679,21 +672,19 @@ class ConfigParser(object):
                         is_optional_resolved, resolved_value = cls._resolve_variable(config, s)
                         # if the substitution is optional
                         if not is_optional_resolved and s.optional:
-                            resolved_value = None
+                            pass
                         unresolved, new_subs, _ = cls._do_substitute(s, resolved_value, is_optional_resolved)
                         if s in substitutions:
                             substitutions.remove(s)
                         # Detected substitutions may already be listed to process
                         new_subs = [n for n in new_subs if n not in (substitutions, cache_values)]
                         substitutions.extend(new_subs)
-                    any_unresolved = unresolved or any_unresolved
 
                     if len(cache_values) == 0:
                         any_unresolved = True
 
             cls._final_fixup(config)
             if any_unresolved:
-                has_unresolved = True
                 if not accept_unresolved:
                     raise ConfigSubstitutionException("Cannot resolve {variables}. Check for cycles.".format(
                         variables=', '.join('${{{variable}}}: (line: {line}, col: {col})'.format(
