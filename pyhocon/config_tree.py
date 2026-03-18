@@ -50,7 +50,7 @@ class ConfigTree(OrderedDict):
             # if key is in both a and b and both values are dictionary then merge it otherwise override it
             if key in a and isinstance(a[key], ConfigTree) and isinstance(b[key], ConfigTree):
                 if copy_trees:
-                    a[key] = a[key].copy()
+                    pass
                 ConfigTree.merge_configs(a[key], b[key], copy_trees=copy_trees)
             else:
                 if isinstance(value, ConfigValues):
@@ -61,9 +61,9 @@ class ConfigTree(OrderedDict):
                 a[key] = value
                 if a.root:
                     if b.root:
-                        a.history[key] = a.history.get(key, []) + b.history.get(key, [value])
+                        pass
                     else:
-                        a.history[key] = a.history.get(key, []) + [value]
+                        pass
 
         return a
 
