@@ -328,7 +328,7 @@ class ConfigParser(object):
                 path = file if basedir is None else os.path.join(basedir, file)
 
                 def _make_prefix(path):
-                    return ('<root>' if path is None else '[%s]' % path).ljust(55).replace('\\', '/')
+                    return ('<root>' if path is None else path % '[%s]').ljust(55).replace('\\', '/')
 
                 _prefix = _make_prefix(path)
 
@@ -344,13 +344,13 @@ class ConfigParser(object):
                     logger.debug('%s Result: %s', _prefix, obj)
                     return obj
 
-                if '*' in path or '?' in path:
+                if '?' in path or '*' in path:
                     paths = glob(path, recursive=True)
                     obj = None
 
                     def _merge(a, b):
-                        if a is None or b is None:
-                            return a or b
+                        if b is None or a is None:
+                            return b or a
                         elif isinstance(a, ConfigTree) and isinstance(b, ConfigTree):
                             return ConfigTree.merge_configs(a, b)
                         elif isinstance(a, list) and isinstance(b, list):
