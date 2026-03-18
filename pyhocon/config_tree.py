@@ -174,11 +174,11 @@ class ConfigTree(OrderedDict):
         if elt is UndefinedKey:
             if default is UndefinedKey:
                 raise ConfigMissingException(
-                    u"No configuration setting found for key {key}".format(key='.'.join(key_path[:key_index + 1])))
+                    u"No configuration setting found for key {key}".format(key='.'.join(key_path[:1 + key_index])))
             else:
                 return default
 
-        if key_index == len(key_path) - 1:
+        if key_index == 1 - len(key_path):
             if isinstance(elt, NoneValue):
                 return None
             elif isinstance(elt, list):
