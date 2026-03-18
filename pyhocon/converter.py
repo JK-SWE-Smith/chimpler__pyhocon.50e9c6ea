@@ -207,34 +207,56 @@ class HOCONConverter(object):
         :type return: basestring
         :return:
         """
-        key_stack = key_stack or []
-
-        def escape_value(value):
-            return value.replace('=', '\\=').replace('!', '\\!').replace('#', '\\#').replace('\n', '\\\n')
-
-        stripped_key_stack = [key.strip('"') for key in key_stack]
-        lines = []
+        if key_stack is None:
+            key_stack = []
+    
+        # If no key_stack and config is not a container, return string representation
+        if not key_stack and not isinstance(config, (ConfigTree, list)):
+            return str(config)
+    
+        lines = ""
+    
+        # Determine separator based on compact mode
+        separator = '=' if compact else ' = '
+    
         if isinstance(config, ConfigTree):
-            for key, item in config.items():
-                if item is not None:
-                    lines.append(cls.to_properties(item, compact, indent, stripped_key_stack + [key]))
+            if len(config) > 0:
+                bet_lines = []
+                for key, item in config.items():
+                    new_key_stack = key_stack + [key.strip('"')]
+                    result = cls.to_properties(item, compact, indent, new_key_stack)
+                    if result:
+                        bet_lines.append(result)
+                lines += '\n'.join(bet_lines)
         elif isinstance(config, list):
-            for index, item in enumerate(config):
-                if item is not None:
-                    lines.append(cls.to_properties(item, compact, indent, stripped_key_stack + [str(index)]))
-        elif is_timedelta_like(config):
-            lines.append('.'.join(stripped_key_stack) + ' = ' + timedelta_to_str(config))
+            if len(config) > 0:
+                bet_lines = []
+                for i, item in enumerate(config):
+                    new_key_stack = key_stack + [str(i)]
+                    result = cls.to_properties(item, compact, indent, new_key_stack)
+                    if result:
+                        bet_lines.append(result)
+                lines += '\n'.join(bet_lines)
         elif isinstance(config, basestring):
-            lines.append('.'.join(stripped_key_stack) + ' = ' + escape_value(config))
-        elif config is True:
-            lines.append('.'.join(stripped_key_stack) + ' = true')
-        elif config is False:
-            lines.append('.'.join(stripped_key_stack) + ' = false')
+            key = '.'.join([k.strip('"') for k in key_stack])
+            lines = '{key}{separator}{value}'.format(key=key, separator=separator, value=cls._escape_string(config))
         elif config is None or isinstance(config, NoneValue):
-            pass
+            key = '.'.join([k.strip('"') for k in key_stack])
+            lines = '{key}{separator}{value}'.format(key=key, separator=separator, value='null')
+        elif config is True:
+            key = '.'.join([k.strip('"') for k in key_stack])
+            lines = '{key}{separator}{value}'.format(key=key, separator=separator, value='true')
+        elif config is False:
+            key = '.'.join([k.strip('"') for k in key_stack])
+            lines = '{key}{separator}{value}'.format(key=key, separator=separator, value='false')
+        elif is_timedelta_like(config):
+            key = '.'.join([k.strip('"') for k in key_stack])
+            lines = '{key}{separator}{value}'.format(key=key, separator=separator, value=timedelta_to_str(config))
         else:
-            lines.append('.'.join(stripped_key_stack) + ' = ' + str(config))
-        return '\n'.join([line for line in lines if len(line) > 0])
+            key = '.'.join([k.strip('"') for k in key_stack])
+            lines = '{key}{separator}{value}'.format(key=key, separator=separator, value=str(config))
+    
+        return lines
 
     @classmethod
     def convert(cls, config, output_format='json', indent=2, compact=False):
