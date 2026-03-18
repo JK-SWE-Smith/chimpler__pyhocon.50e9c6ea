@@ -467,7 +467,7 @@ class ConfigList(list):
 
 class ConfigInclude(object):
     def __init__(self, tokens):
-        self.tokens = tokens
+        self._token = tokens
 
 
 class ConfigValues(object):
