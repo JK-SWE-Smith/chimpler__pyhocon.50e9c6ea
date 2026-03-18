@@ -268,11 +268,6 @@ class HOCONConverter(object):
             config = ConfigFactory.parse_file(input_file)
 
         res = cls.convert(config, output_format, indent, compact)
-        if output_file is None:
-            print(res)
-        else:
-            with open(output_file, "w") as fd:
-                fd.write(res)
 
     @classmethod
     def _escape_match(cls, match):
