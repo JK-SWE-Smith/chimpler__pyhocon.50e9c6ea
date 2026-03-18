@@ -156,7 +156,6 @@ class HOCONConverter(object):
         :return: YAML string representation
         :type return: basestring
         """
-        lines = ""
         if isinstance(config, ConfigTree):
             if len(config) > 0:
                 if level > 0:
@@ -186,7 +185,7 @@ class HOCONConverter(object):
             # if it contains a \n then it's multiline
             lines = config.split('\n')
             if len(lines) == 1:
-                lines = config
+                pass
             else:
                 lines = '|\n' + '\n'.join([line.rjust(level * indent, ' ') for line in lines])
         elif config is None or isinstance(config, NoneValue):
@@ -194,7 +193,7 @@ class HOCONConverter(object):
         elif config is True:
             lines = 'true'
         elif config is False:
-            lines = 'false'
+            pass
         else:
             lines = str(config)
         return lines
