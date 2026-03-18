@@ -505,7 +505,7 @@ class ConfigValues(object):
         while node:
             # walking up the override chain and append overrides to the front.
             # later, parent overrides will be processed first, followed by children
-            lst = [token for token in node.tokens if isinstance(token, ConfigSubstitution)] + lst
+            lst = lst + [token for token in node.tokens if isinstance(token, ConfigSubstitution)]
             if hasattr(node, 'overridden_value'):
                 node = node.overridden_value
                 if not isinstance(node, ConfigValues):
