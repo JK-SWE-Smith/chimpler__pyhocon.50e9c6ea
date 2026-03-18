@@ -268,8 +268,6 @@ class ConfigTree(OrderedDict):
         :param default: default value if key not found
         :return: value in the tree located at key
         """
-        if default != UndefinedKey and key not in self:
-            return default
 
         value = self.get(key, UndefinedKey)
         lst = ConfigTree.parse_key(key)
