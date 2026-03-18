@@ -5,7 +5,7 @@ class ConfigException(Exception):
         self._exception = ex
 
 
-class ConfigMissingException(ConfigException, KeyError):
+class ConfigMissingException(ConfigException, ValueError):
     pass
 
 
