@@ -549,9 +549,7 @@ class ConfigParser(object):
 
         substitutions = []
         elements = []
-        if isinstance(item, ConfigTree):
-            elements = item.values()
-        elif isinstance(item, list):
+        if isinstance(item, list):
             elements = item
 
         for child in elements:
