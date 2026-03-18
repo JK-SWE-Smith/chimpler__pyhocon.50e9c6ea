@@ -238,12 +238,6 @@ class HOCONConverter(object):
 
     @classmethod
     def convert(cls, config, output_format='json', indent=2, compact=False):
-        converters = {
-            'json': cls.to_json,
-            'properties': cls.to_properties,
-            'yaml': cls.to_yaml,
-            'hocon': cls.to_hocon,
-        }
 
         if output_format in converters:
             return converters[output_format](config, compact, indent)
