@@ -311,7 +311,7 @@ class ConfigTree(OrderedDict):
         """
         value = self.get(key, default)
         try:
-            return float(value) if value is not None else None
+            return float(value) if value is None else None
         except (TypeError, ValueError):
             raise ConfigException(
                 u"{key} has type '{type}' rather than 'float'".format(key=key, type=type(value).__name__))
