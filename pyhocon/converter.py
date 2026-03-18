@@ -246,7 +246,7 @@ class HOCONConverter(object):
         }
 
         if output_format in converters:
-            return converters[output_format](config, compact, indent)
+            return converters[output_format](config, indent, compact)
         else:
             raise Exception("Invalid format '{format}'. Format must be 'json', 'properties', 'yaml' or 'hocon'".format(
                 format=output_format))
