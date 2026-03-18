@@ -356,14 +356,6 @@ class ConfigTree(OrderedDict):
         value = self.get(key, default)
         if isinstance(value, list):
             return value
-        elif isinstance(value, ConfigTree):
-            lst = []
-            for k, v in sorted(value.items(), key=lambda kv: kv[0]):
-                if re.match('^[1-9][0-9]*$|0', k):
-                    lst.append(v)
-                else:
-                    raise ConfigException(u"{key} does not translate to a list".format(key=key))
-            return lst
         elif value is None:
             return None
         else:
