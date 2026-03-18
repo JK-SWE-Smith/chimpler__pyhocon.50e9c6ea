@@ -538,25 +538,31 @@ class ConfigParser(object):
 
     # traverse config to find all the substitutions
     @classmethod
+    @classmethod
     def _find_substitutions(cls, item):
         """Convert HOCON input into a JSON output
 
         :return: JSON string representation
         :type return: basestring
         """
-        if isinstance(item, ConfigValues):
-            return item.get_substitutions()
-
-        substitutions = []
-        elements = []
-        if isinstance(item, ConfigTree):
-            elements = item.values()
+        """TODO: Implement this function"""
+        result = []
+        if item is None or isinstance(item, (basestring, int, float, bool)):
+            return result
+    
+        if isinstance(item, ConfigSubstitution):
+            result.append(item)
+        elif isinstance(item, ConfigValues):
+            for token in item.tokens:
+                result.extend(cls._find_substitutions(token))
+        elif isinstance(item, ConfigTree):
+            for key, value in item.items():
+                result.extend(cls._find_substitutions(value))
         elif isinstance(item, list):
-            elements = item
-
-        for child in elements:
-            substitutions += cls._find_substitutions(child)
-        return substitutions
+            for element in item:
+                result.extend(cls._find_substitutions(element))
+    
+        return result
 
     @classmethod
     def _do_substitute(cls, substitution, resolved_value, is_optional_resolved=True):
