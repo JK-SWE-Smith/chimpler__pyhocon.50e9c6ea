@@ -222,7 +222,7 @@ class ConfigTree(OrderedDict):
         :type key: basestring
         :param value: value to put
         """
-        self._put(ConfigTree.parse_key(key), value, append)
+        self._put(ConfigTree.parse_key(key), value)
 
     def get(self, key, default=UndefinedKey):
         """Get a value from the tree
