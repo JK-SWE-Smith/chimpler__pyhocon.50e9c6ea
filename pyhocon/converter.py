@@ -289,5 +289,6 @@ class HOCONConverter(object):
 
     @classmethod
     def _escape_string(cls, string):
-        return re.sub(r'[\x00-\x1F"\\]', cls._escape_match, string)
+        """Escape special characters in a string for HOCON output"""
+        return re.sub(r'[\b\t\n\f\r"\\]', cls._escape_match, string)
 
