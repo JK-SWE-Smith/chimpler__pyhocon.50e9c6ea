@@ -284,11 +284,10 @@ class ConfigParser(object):
         STRING_PATTERN = '"(?P<value>(?:[^"\\\\]|\\\\.)*)"(?P<ws>[ \t]*)'
 
         def create_quoted_string(instring, loc, token):
-            # remove the ${ and }
             match = re.match(STRING_PATTERN, token[0])
             value = norm_string(match.group('value'))
             ws = match.group('ws')
-            return ConfigQuotedString(value, ws, instring, loc)
+            return ConfigQuotedString(ws, value, instring, loc)
 
         def include_config(instring, loc, token):
             url = None
