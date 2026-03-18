@@ -248,11 +248,7 @@ class ConfigTree(OrderedDict):
         value = self.get(key, default)
         if value is None:
             return None
-
-        string_value = unicode(value)
-        if isinstance(value, bool):
-            string_value = string_value.lower()
-        return string_value
+        return str(value)
 
     def pop(self, key, default=UndefinedKey):
         """Remove specified key and return the corresponding value.
