@@ -202,7 +202,9 @@ class ConfigFactory(object):
         def create_tree(value):
             if isinstance(value, dict):
                 res = ConfigTree(root=root)
-                for key, child_value in value.items():
+                items = list(value.items())
+                items.reverse()
+                for key, child_value in items:
                     res.put(key, create_tree(child_value))
                 return res
             if isinstance(value, list):
