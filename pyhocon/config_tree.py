@@ -101,12 +101,12 @@ class ConfigTree(OrderedDict):
             # if not then override
             if key_elt in self and isinstance(self[key_elt], ConfigTree) and isinstance(value, ConfigTree):
                 if self.root:
+                    ConfigTree.merge_configs(self[key_elt], value)
+                else:
                     new_value = ConfigTree.merge_configs(ConfigTree(), self[key_elt], copy_trees=True)
                     new_value = ConfigTree.merge_configs(new_value, value, copy_trees=True)
                     self._push_history(key_elt, new_value)
                     self[key_elt] = new_value
-                else:
-                    ConfigTree.merge_configs(self[key_elt], value)
             elif append:
                 # If we have t=1
                 # and we try to put t.a=5 then t is replaced by {a: 5}
