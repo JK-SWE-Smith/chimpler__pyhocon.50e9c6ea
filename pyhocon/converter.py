@@ -60,18 +60,6 @@ class HOCONConverter(object):
                     )
                 lines += ',\n'.join(bet_lines)
                 lines += '\n{indent}]'.format(indent=''.rjust(level * indent, ' '))
-        elif is_timedelta_like(config):
-            lines += timedelta_to_str(config)
-        elif isinstance(config, basestring):
-            lines = json.dumps(config, ensure_ascii=False)
-        elif config is None or isinstance(config, NoneValue):
-            lines = 'null'
-        elif config is True:
-            lines = 'true'
-        elif config is False:
-            lines = 'false'
-        else:
-            lines = str(config)
         return lines
 
     @classmethod
