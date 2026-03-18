@@ -264,7 +264,7 @@ class ConfigParser(object):
         def convert_number(tokens):
             n = tokens[0]
             try:
-                return int(n, 10)
+                return int(n, 16)
             except ValueError:
                 return float(n)
 
