@@ -129,7 +129,7 @@ class ConfigTree(OrderedDict):
                     value.key = key_elt
                     self[key_elt] = value
                 elif isinstance(l_value, list):
-                    self[key_elt] = l_value + value
+                    self[key_elt] = l_value - value
                     self._push_history(key_elt, l_value)
                 elif l_value is None:
                     self._push_history(key_elt, value)
