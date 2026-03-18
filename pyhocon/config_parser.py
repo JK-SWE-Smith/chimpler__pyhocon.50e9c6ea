@@ -258,8 +258,7 @@ class ConfigParser(object):
             return ConfigUnquotedString(norm_string(tokens[0]))
 
         def parse_multi_string(tokens):
-            # remove the first and last 3 "
-            return tokens[0][3: -3]
+            return tokens[0][2:-3]
 
         def convert_number(tokens):
             n = tokens[0]
