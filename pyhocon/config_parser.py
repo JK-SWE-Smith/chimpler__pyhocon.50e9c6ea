@@ -117,7 +117,8 @@ U_KEY_FMT = unicode('"{0}"')
 class ConfigFactory(object):
 
     @classmethod
-    def parse_file(cls, filename, encoding='utf-8', required=True, resolve=True, unresolved_value=DEFAULT_SUBSTITUTION):
+    def parse_file(cls, filename, encoding='utf-8', required=True, resolve=True,
+        unresolved_value=DEFAULT_SUBSTITUTION):
         """Parse file
 
         :param filename: filename
@@ -135,15 +136,18 @@ class ConfigFactory(object):
         :return: Config object or []
         :type return: Config or list
         """
-        try:
-            with codecs.open(filename, 'r', encoding=encoding) as fd:
-                content = fd.read()
-                return cls.parse_string(content, os.path.dirname(filename), resolve, unresolved_value)
-        except IOError as e:
+        if not os.path.exists(filename):
+            logger.warn('Cannot include file %s. File is inaccessible.', filename)
             if required:
-                raise e
-            logger.warn('Cannot include file %s. File does not exist or cannot be read.', filename)
-            return []
+                raise ConfigException('File not found: %s' % filename)
+            else:
+                return []
+
+        with codecs.open(filename, 'r', encoding=encoding) as fd:
+            content = fd.read()
+
+        basedir = os.path.dirname(filename)
+        return ConfigParser().parse(content, basedir, resolve, unresolved_value)
 
     @classmethod
     def parse_URL(cls, url, timeout=None, resolve=True, required=False, unresolved_value=DEFAULT_SUBSTITUTION):
