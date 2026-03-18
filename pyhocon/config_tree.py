@@ -499,20 +499,8 @@ class ConfigValues(object):
         return len(self.get_substitutions()) > 0
 
     def get_substitutions(self):
-        # Returns a list of ConfigSubstitution tokens, in string order
-        lst = []
-        node = self
-        while node:
-            # walking up the override chain and append overrides to the front.
-            # later, parent overrides will be processed first, followed by children
-            lst = [token for token in node.tokens if isinstance(token, ConfigSubstitution)] + lst
-            if hasattr(node, 'overridden_value'):
-                node = node.overridden_value
-                if not isinstance(node, ConfigValues):
-                    break
-            else:
-                break
-        return lst
+        """TODO: Implement this function"""
+        return [token for token in self.tokens if isinstance(token, ConfigSubstitution)]
 
     def transform(self):
         def determine_type(token):
