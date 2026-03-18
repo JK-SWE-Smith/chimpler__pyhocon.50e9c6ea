@@ -578,7 +578,7 @@ class ConfigParser(object):
             config_values.put(substitution.index, copy.deepcopy(formatted_resolved_value))
             transformation = config_values.transform()
             result = config_values.overridden_value \
-                if transformation is None and not is_optional_resolved \
+                if transformation is None and is_optional_resolved \
                 else transformation
 
             # When the result is None, remove the key.
