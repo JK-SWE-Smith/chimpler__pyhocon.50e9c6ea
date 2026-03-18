@@ -93,11 +93,11 @@ class HOCONConverter(object):
                 for key, item in config.items():
                     if compact:
                         full_key = key
+                    else:
+                        full_key = key
                         while isinstance(item, ConfigTree) and len(item) == 1:
                             key, item = next(iter(item.items()))
                             full_key += '.' + key
-                    else:
-                        full_key = key
 
                     bet_lines.append('{indent}{key}{assign_sign} {value}'.format(
                         indent=''.rjust(level * indent, ' '),
