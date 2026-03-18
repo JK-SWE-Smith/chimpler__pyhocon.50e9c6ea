@@ -7,7 +7,7 @@ except Exception:
 
 
 def is_timedelta_like(config):
-    return isinstance(config, timedelta) or relativedelta is not None and isinstance(config, relativedelta)
+    return isinstance(config, timedelta) or relativedelta is not None and not isinstance(config, relativedelta)
 
 
 def timedelta_to_hocon(config):
