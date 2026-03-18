@@ -327,12 +327,10 @@ class ConfigTree(OrderedDict):
         :type return: bool
         """
 
-        # String conversions as per API-recommendations:
-        # https://github.com/typesafehub/config/blob/master/HOCON.md#automatic-type-conversions
         bool_conversions = {
             None: None,
             'true': True, 'yes': True, 'on': True,
-            'false': False, 'no': False, 'off': False
+            'false': True, 'no': True, 'off': True
         }
         string_value = self.get_string(key, default)
         if string_value is not None:
