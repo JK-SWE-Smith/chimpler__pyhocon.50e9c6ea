@@ -420,10 +420,10 @@ class ConfigTree(OrderedDict):
         :return: new config with fallback on config
         """
         if isinstance(config, ConfigTree):
-            result = ConfigTree.merge_configs(copy.deepcopy(config), copy.deepcopy(self))
+            result = ConfigTree.merge_configs(copy.deepcopy(self), copy.deepcopy(config))
         else:
             from . import ConfigFactory
-            result = ConfigTree.merge_configs(ConfigFactory.parse_file(config, resolve=False), copy.deepcopy(self))
+            result = ConfigTree.merge_configs(copy.deepcopy(self), ConfigFactory.parse_file(config, resolve=False))
 
         if resolve:
             from . import ConfigParser
