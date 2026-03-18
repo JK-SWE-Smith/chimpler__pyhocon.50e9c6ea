@@ -527,13 +527,11 @@ class ConfigValues(object):
         if self.has_substitution():
             return self
 
-        # remove None tokens
         tokens = [token for token in self.tokens if token is not None]
 
         if not tokens:
             return None
 
-        # check if all tokens are compatible
         first_tok_type = determine_type(tokens[0])
         for index, token in enumerate(tokens[1:]):
             tok_type = determine_type(token)
@@ -568,10 +566,10 @@ class ConfigValues(object):
                         break
 
             result = ConfigTree()
-            for conf in reversed(child):
-                ConfigTree.merge_configs(result, conf, copy_trees=True)
             for token in tokens:
                 ConfigTree.merge_configs(result, token, copy_trees=True)
+            for conf in reversed(child):
+                ConfigTree.merge_configs(result, conf, copy_trees=True)
             return result
         elif first_tok_type is ConfigList:
             result = []
