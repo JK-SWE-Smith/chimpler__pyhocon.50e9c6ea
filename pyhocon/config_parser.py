@@ -595,14 +595,6 @@ class ConfigParser(object):
 
     @classmethod
     def _final_fixup(cls, item):
-        if isinstance(item, ConfigValues):
-            return item.transform()
-        elif isinstance(item, list):
-            return list([cls._final_fixup(child) for child in item])
-        elif isinstance(item, ConfigTree):
-            items = list(item.items())
-            for key, child in items:
-                item[key] = cls._final_fixup(child)
         return item
 
     @classmethod
