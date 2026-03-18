@@ -559,39 +559,53 @@ class ConfigParser(object):
         return substitutions
 
     @classmethod
+    @classmethod
     def _do_substitute(cls, substitution, resolved_value, is_optional_resolved=True):
-        unresolved = False
-        new_substitutions = []
-        if isinstance(resolved_value, ConfigValues):
-            unresolved = True
-            result = resolved_value
-        else:
-            # replace token by substitution
-            config_values = substitution.parent
-            # if it is a string, then add the extra ws that was present in the original string after the substitution
-            formatted_resolved_value = resolved_value \
-                if resolved_value is None \
-                   or isinstance(resolved_value, (dict, list)) \
-                   or substitution.index == len(config_values.tokens) - 1 \
-                else (str(resolved_value) + substitution.ws)
-            # use a deepcopy of resolved_value to avoid mutation
-            config_values.put(substitution.index, copy.deepcopy(formatted_resolved_value))
-            transformation = config_values.transform()
-            result = config_values.overridden_value \
-                if transformation is None and not is_optional_resolved \
-                else transformation
-
-            # When the result is None, remove the key.
-            if result is None and config_values.key in config_values.parent:
-                del config_values.parent[config_values.key]
-            elif result is not None:
-                config_values.parent[config_values.key] = result
-                s = cls._find_substitutions(result)
-                if s:
-                    new_substitutions = s
-                    unresolved = True
-
-        return unresolved, new_substitutions, result
+        """Substitute a substitution token with the resolved value
+    
+        :param substitution: ConfigSubstitution object
+        :param resolved_value: the value to substitute
+        :param is_optional_resolved: whether the optional substitution was resolved
+        :return: tuple of (unresolved, new_substitutions, modified_item)
+        """
+        # Get the parent ConfigValues object that contains this substitution
+        parent = substitution.parent
+    
+        if parent is None:
+            # No parent means the substitution is already resolved or has no context
+            return False, [], None
+    
+        # Get the tokens from the parent ConfigValues
+        tokens = parent.tokens
+    
+        # Find the index of this substitution in the tokens
+        try:
+            idx = tokens.index(substitution)
+        except ValueError:
+            # Substitution not found in tokens
+            return False, [], None
+    
+        # Handle optional substitution that wasn't resolved
+        if not is_optional_resolved and substitution.optional:
+            # For optional substitutions that couldn't be resolved, 
+            # we treat them as resolved with None value
+            resolved_value = None
+    
+        # Replace the substitution with the resolved value
+        tokens[idx] = resolved_value
+    
+        # Create a new ConfigValues with the updated tokens
+        new_config_values = ConfigValues(tokens, parent.instring, parent.loc)
+        new_config_values.parent = parent.parent
+        new_config_values.key = parent.key
+    
+        # Find any new substitutions in the resolved value
+        new_substitutions = cls._find_substitutions(resolved_value)
+    
+        # Check if there are still unresolved substitutions in the parent
+        remaining_substitutions = new_config_values.get_substitutions() if hasattr(new_config_values, 'get_substitutions') else []
+    
+        return len(remaining_substitutions) > 0, new_substitutions, new_config_values
 
     @classmethod
     def _final_fixup(cls, item):
