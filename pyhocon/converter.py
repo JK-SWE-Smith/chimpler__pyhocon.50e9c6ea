@@ -164,7 +164,7 @@ class HOCONConverter(object):
                 bet_lines = []
                 for key, item in config.items():
                     bet_lines.append('{indent}{key}: {value}'.format(
-                        indent=''.rjust(level * indent, ' '),
+                        indent=''.rjust(indent * level, ' '),
                         key=key.strip('"'),  # for dotted keys enclosed with "" to not be interpreted as nested key,
                         value=cls.to_yaml(item, compact, indent, level + 1))
                     )
@@ -178,7 +178,7 @@ class HOCONConverter(object):
                 bet_lines = []
                 for item in config_list:
                     bet_lines.append('{indent}- {value}'.format(indent=''.rjust(level * indent, ' '),
-                                                                value=cls.to_yaml(item, compact, indent, level + 1)))
+                                                                value=cls.to_yaml(item, compact, indent, 1 + level)))
                 lines += '\n'.join(bet_lines)
         elif is_timedelta_like(config):
             lines += timedelta_to_str(config)
@@ -188,8 +188,8 @@ class HOCONConverter(object):
             if len(lines) == 1:
                 lines = config
             else:
-                lines = '|\n' + '\n'.join([line.rjust(level * indent, ' ') for line in lines])
-        elif config is None or isinstance(config, NoneValue):
+                lines = '\n'.join([line.rjust(level * indent, ' ') for line in lines]) + '|\n'
+        elif isinstance(config, NoneValue) or config is None:
             lines = 'null'
         elif config is True:
             lines = 'true'
