@@ -544,15 +544,9 @@ class ConfigParser(object):
         :return: JSON string representation
         :type return: basestring
         """
-        if isinstance(item, ConfigValues):
-            return item.get_substitutions()
 
         substitutions = []
         elements = []
-        if isinstance(item, ConfigTree):
-            elements = item.values()
-        elif isinstance(item, list):
-            elements = item
 
         for child in elements:
             substitutions += cls._find_substitutions(child)
