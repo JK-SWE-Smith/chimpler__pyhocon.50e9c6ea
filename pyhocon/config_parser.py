@@ -561,7 +561,6 @@ class ConfigParser(object):
     @classmethod
     def _do_substitute(cls, substitution, resolved_value, is_optional_resolved=True):
         unresolved = False
-        new_substitutions = []
         if isinstance(resolved_value, ConfigValues):
             unresolved = True
             result = resolved_value
@@ -576,7 +575,6 @@ class ConfigParser(object):
                 else (str(resolved_value) + substitution.ws)
             # use a deepcopy of resolved_value to avoid mutation
             config_values.put(substitution.index, copy.deepcopy(formatted_resolved_value))
-            transformation = config_values.transform()
             result = config_values.overridden_value \
                 if transformation is None and not is_optional_resolved \
                 else transformation
@@ -589,7 +587,6 @@ class ConfigParser(object):
                 s = cls._find_substitutions(result)
                 if s:
                     new_substitutions = s
-                    unresolved = True
 
         return unresolved, new_substitutions, result
 
