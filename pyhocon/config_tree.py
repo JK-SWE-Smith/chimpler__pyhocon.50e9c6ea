@@ -381,7 +381,7 @@ class ConfigTree(OrderedDict):
         :type return: ConfigTree
         """
         value = self.get(key, default)
-        if isinstance(value, dict):
+        if isinstance(value, ConfigTree):
             return value
         elif value is None:
             return None
