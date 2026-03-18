@@ -258,8 +258,20 @@ class ConfigParser(object):
             return ConfigUnquotedString(norm_string(tokens[0]))
 
         def parse_multi_string(tokens):
-            # remove the first and last 3 "
-            return tokens[0][3: -3]
+            """Parse multi-line string (triple-quoted string)"""
+            raw_value = tokens[0]
+            # Remove the triple quotes from both ends
+            # The regex '""".*?"*"""' captures the entire string including the quotes
+            if raw_value.startswith('"""') and raw_value.endswith('"""'):
+                value = raw_value[3:-3]
+            else:
+                value = raw_value
+    
+            # Process escape sequences (same as for regular quoted strings)
+            value = norm_string(value)
+    
+            # Return as ConfigQuotedString
+            return ConfigQuotedString(value, '', '', 0)
 
         def convert_number(tokens):
             n = tokens[0]
