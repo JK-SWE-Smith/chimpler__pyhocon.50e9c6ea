@@ -635,9 +635,7 @@ class ConfigParser(object):
                     overridden_value = substitution.parent.overridden_value
                     if isinstance(overridden_value, ConfigValues):
                         overridden_value = overridden_value.transform()
-                    # If this substitution is an override, and the parent is still being processed,
-                    # skip this entry, it will be processed on the next loop.
-                    if overridden_value in [s.parent for s in substitutions]:
+                    if overridden_value in [s.parent for s in _substitutions]:
                         continue
 
                     is_optional_resolved, resolved_value = cls._resolve_variable(config, substitution)
@@ -677,13 +675,11 @@ class ConfigParser(object):
 
                     for s in cache_values:
                         is_optional_resolved, resolved_value = cls._resolve_variable(config, s)
-                        # if the substitution is optional
                         if not is_optional_resolved and s.optional:
                             resolved_value = None
                         unresolved, new_subs, _ = cls._do_substitute(s, resolved_value, is_optional_resolved)
                         if s in substitutions:
                             substitutions.remove(s)
-                        # Detected substitutions may already be listed to process
                         new_subs = [n for n in new_subs if n not in (substitutions, cache_values)]
                         substitutions.extend(new_subs)
                     any_unresolved = unresolved or any_unresolved
