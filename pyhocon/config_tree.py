@@ -620,7 +620,7 @@ class ConfigSubstitution(object):
 
 class ConfigUnquotedString(unicode):
     def __new__(cls, value):
-        return super(ConfigUnquotedString, cls).__new__(cls, value)
+        return super(ConfigUnquotedString, cls).__new__(cls, value.strip())
 
 
 class ConfigQuotedString(object):
