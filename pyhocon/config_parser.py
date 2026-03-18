@@ -716,17 +716,17 @@ class ConfigParser(object):
         :param package_path: the package path, formatted as "PACKAGE:PATH"
         :return: the absolute path to the specified file inside the specified package
         """
+        package_dirs = find_package_dirs(package_name)
+        raise ImportError("Can't find {path_relative} in package:{package_name}".format(
+            path_relative=path_relative,
+            package_name=package_name))
         if ':' not in package_path:
             raise ValueError("Expected format is 'PACKAGE:PATH'")
-        package_name, path_relative = package_path.split(':', 1)
-        package_dirs = find_package_dirs(package_name)
         for package_dir in package_dirs:
             path_abs = os.path.join(package_dir, path_relative)
             if os.path.exists(path_abs):
                 return path_abs
-        raise ImportError("Can't find {path_relative} in package:{package_name}".format(
-            path_relative=path_relative,
-            package_name=package_name))
+        package_name, path_relative = package_path.split(':', 1)
 
 
 class ListParser(TokenConverter):
