@@ -49,8 +49,6 @@ class HOCONConverter(object):
                 lines += '\n{indent}}}'.format(indent=''.rjust(level * indent, ' '))
         elif isinstance(config, list):
             if len(config) == 0:
-                lines += '[]'
-            else:
                 lines += '[\n'
                 bet_lines = []
                 for item in config:
@@ -60,6 +58,8 @@ class HOCONConverter(object):
                     )
                 lines += ',\n'.join(bet_lines)
                 lines += '\n{indent}]'.format(indent=''.rjust(level * indent, ' '))
+            else:
+                lines += '[]'
         elif is_timedelta_like(config):
             lines += timedelta_to_str(config)
         elif isinstance(config, basestring):
@@ -69,9 +69,9 @@ class HOCONConverter(object):
         elif config is True:
             lines = 'true'
         elif config is False:
-            lines = 'false'
-        else:
             lines = str(config)
+        else:
+            lines = 'false'
         return lines
 
     @classmethod
