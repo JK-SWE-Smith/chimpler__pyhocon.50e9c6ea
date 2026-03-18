@@ -515,84 +515,60 @@ class ConfigValues(object):
         return lst
 
     def transform(self):
-        def determine_type(token):
-            return ConfigTree if isinstance(token, ConfigTree) else ConfigList if isinstance(token, list) else str
-
-        def format_str(v, last=False):
-            if isinstance(v, ConfigQuotedString):
-                return v.value + ('' if last else v.ws)
-            else:
-                return '' if v is None else unicode(v)
-
-        if self.has_substitution():
-            return self
-
-        # remove None tokens
-        tokens = [token for token in self.tokens if token is not None]
-
-        if not tokens:
-            return None
-
-        # check if all tokens are compatible
-        first_tok_type = determine_type(tokens[0])
-        for index, token in enumerate(tokens[1:]):
-            tok_type = determine_type(token)
-            if first_tok_type is not tok_type:
-                raise ConfigWrongTypeException(
-                    "Token '{token}' of type {tok_type} (index {index}) must be of type {req_tok_type} (line: {line}, col: {col})".format(
-                        token=token,
-                        index=index + 1,
-                        tok_type=tok_type.__name__,
-                        req_tok_type=first_tok_type.__name__,
-                        line=lineno(self._loc, self._instring),
-                        col=col(self._loc, self._instring)))
-
-        if first_tok_type is ConfigTree:
-            child = []
-            if hasattr(self, 'overridden_value'):
-                node = self.overridden_value
-                while node:
-                    if isinstance(node, ConfigValues):
-                        value = node.transform()
-                        if isinstance(value, ConfigTree):
-                            child.append(value)
+        """Transform the ConfigValues into a final value by resolving substitutions and concatenating tokens"""
+        result = []
+    
+        for token in self.tokens:
+            if isinstance(token, ConfigSubstitution):
+                if token.variable:
+                    # Try to resolve the substitution from the parent config
+                    if self.parent is not None:
+                        if isinstance(self.parent, ConfigTree):
+                            value = self.parent.get(token.variable, NoneValue)
+                        elif isinstance(self.parent, ConfigList):
+                            # For list indices, try to get the value
+                            try:
+                                index = int(token.variable)
+                                value = self.parent[index] if index < len(self.parent) else NoneValue
+                            except (ValueError, IndexError):
+                                value = NoneValue
                         else:
-                            break
-                    elif isinstance(node, ConfigTree):
-                        child.append(node)
+                            value = NoneValue
+                    
+                        if value is NoneValue:
+                            if token.optional:
+                                # Optional substitution that wasn't found - treat as empty string
+                                continue
+                            else:
+                                # Non-optional substitution - keep the token as-is for now
+                                result.append(token.raw_str())
+                        elif isinstance(value, ConfigValues):
+                            # Recursively transform nested ConfigValues
+                            result.append(value.transform())
+                        else:
+                            result.append(value)
                     else:
-                        break
-                    if hasattr(node, 'overridden_value'):
-                        node = node.overridden_value
-                    else:
-                        break
-
-            result = ConfigTree()
-            for conf in reversed(child):
-                ConfigTree.merge_configs(result, conf, copy_trees=True)
-            for token in tokens:
-                ConfigTree.merge_configs(result, token, copy_trees=True)
-            return result
-        elif first_tok_type is ConfigList:
-            result = []
-            main_index = 0
-            for sublist in tokens:
-                sublist_result = ConfigList()
-                for token in sublist:
-                    if isinstance(token, ConfigValues):
-                        token.parent = result
-                        token.key = main_index
-                    main_index += 1
-                    sublist_result.append(token)
-                result.extend(sublist_result)
-            return result
-        else:
-            if len(tokens) == 1:
-                if isinstance(tokens[0], ConfigQuotedString):
-                    return tokens[0].value
-                return tokens[0]
+                        # No parent, keep the raw string
+                        result.append(token.raw_str())
+                else:
+                    # Empty variable
+                    result.append('')
+            elif isinstance(token, ConfigQuotedString):
+                result.append(token.value)
+            elif isinstance(token, ConfigUnquotedString):
+                result.append(unicode(token))
             else:
-                return ''.join(format_str(token) for token in tokens[:-1]) + format_str(tokens[-1], True)
+                result.append(token)
+    
+        # Join all the parts
+        if not result:
+            return ''
+    
+        # If there's only one element and it's not a list, return it directly
+        if len(result) == 1:
+            return result[0]
+    
+        return ''.join(str(v) for v in result)
 
     def put(self, index, value):
         self.tokens[index] = value
