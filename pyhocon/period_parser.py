@@ -40,16 +40,28 @@ def convert_period(tokens):
 
 
 def period(period_value, period_unit):
-    if period_unit == 'nanoseconds':
-        period_unit = 'microseconds'
-        period_value = int(period_value / 1000)
-
-    arguments = dict(zip((period_unit,), (period_value,)))
-
-    if period_unit == 'milliseconds':
-        return timedelta(**arguments)
-
-    return period_impl(**arguments)
+    """TODO: Implement this function"""
+    # Map period_unit to the parameter name expected by timedelta/relativedelta
+    unit_map = {
+        'nanoseconds': 'nanoseconds',
+        'microseconds': 'microseconds',
+        'milliseconds': 'milliseconds',
+        'seconds': 'seconds',
+        'minutes': 'minutes',
+        'hours': 'hours',
+        'weeks': 'weeks',
+        'days': 'days',
+        'months': 'months',
+        'years': 'years',
+    }
+    
+    # Get the parameter name for the period_impl
+    param_name = unit_map.get(period_unit)
+    if param_name is None:
+        raise ValueError(f"Unknown period unit: {period_unit}")
+    
+    # Create and return the period object
+    return period_impl(**{param_name: period_value})
 
 
 def get_period_expr():
