@@ -584,12 +584,6 @@ class ConfigParser(object):
             # When the result is None, remove the key.
             if result is None and config_values.key in config_values.parent:
                 del config_values.parent[config_values.key]
-            elif result is not None:
-                config_values.parent[config_values.key] = result
-                s = cls._find_substitutions(result)
-                if s:
-                    new_substitutions = s
-                    unresolved = True
 
         return unresolved, new_substitutions, result
 
