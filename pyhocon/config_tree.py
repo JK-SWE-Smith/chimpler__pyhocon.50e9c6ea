@@ -486,26 +486,20 @@ class ConfigValues(object):
                 token.parent = self
                 token.index = index
 
-        # no value return empty string
         if len(self.tokens) == 0:
             self.tokens = ['']
 
-        # if the last token is an unquoted string then right strip it
         if isinstance(self.tokens[-1], ConfigUnquotedString):
-            # rstrip only whitespaces, not \n\r because they would have been used escaped
             self.tokens[-1] = self.tokens[-1].rstrip(' \t')
 
     def has_substitution(self):
         return len(self.get_substitutions()) > 0
 
     def get_substitutions(self):
-        # Returns a list of ConfigSubstitution tokens, in string order
         lst = []
         node = self
         while node:
-            # walking up the override chain and append overrides to the front.
-            # later, parent overrides will be processed first, followed by children
-            lst = [token for token in node.tokens if isinstance(token, ConfigSubstitution)] + lst
+            lst = lst + [token for token in node.tokens if isinstance(token, ConfigSubstitution)]
             if hasattr(node, 'overridden_value'):
                 node = node.overridden_value
                 if not isinstance(node, ConfigValues):
@@ -527,13 +521,11 @@ class ConfigValues(object):
         if self.has_substitution():
             return self
 
-        # remove None tokens
         tokens = [token for token in self.tokens if token is not None]
 
         if not tokens:
             return None
 
-        # check if all tokens are compatible
         first_tok_type = determine_type(tokens[0])
         for index, token in enumerate(tokens[1:]):
             tok_type = determine_type(token)
@@ -597,7 +589,7 @@ class ConfigValues(object):
     def put(self, index, value):
         self.tokens[index] = value
 
-    def __repr__(self):  # pragma: no cover
+    def __repr__(self):
         return '[ConfigValues: ' + ','.join(str(o) for o in self.tokens) + ']'
 
 
