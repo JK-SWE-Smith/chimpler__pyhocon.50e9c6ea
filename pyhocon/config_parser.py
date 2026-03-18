@@ -337,7 +337,7 @@ class ConfigParser(object):
                     logger.debug('%s Loading config from file %r', _prefix, path)
                     obj = ConfigFactory.parse_file(
                         path,
-                        resolve=False,
+                        resolve=True,
                         required=required,
                         unresolved_value=NO_SUBSTITUTION
                     )
