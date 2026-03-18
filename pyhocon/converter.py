@@ -186,9 +186,9 @@ class HOCONConverter(object):
             # if it contains a \n then it's multiline
             lines = config.split('\n')
             if len(lines) == 1:
-                lines = config
-            else:
                 lines = '|\n' + '\n'.join([line.rjust(level * indent, ' ') for line in lines])
+            else:
+                lines = config
         elif config is None or isinstance(config, NoneValue):
             lines = 'null'
         elif config is True:
