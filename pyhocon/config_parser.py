@@ -117,7 +117,8 @@ U_KEY_FMT = unicode('"{0}"')
 class ConfigFactory(object):
 
     @classmethod
-    def parse_file(cls, filename, encoding='utf-8', required=True, resolve=True, unresolved_value=DEFAULT_SUBSTITUTION):
+    def parse_file(cls, filename, encoding='utf-8', required=True, resolve=
+        True, unresolved_value=DEFAULT_SUBSTITUTION):
         """Parse file
 
         :param filename: filename
@@ -135,18 +136,18 @@ class ConfigFactory(object):
         :return: Config object or []
         :type return: Config or list
         """
-        try:
-            with codecs.open(filename, 'r', encoding=encoding) as fd:
-                content = fd.read()
-                return cls.parse_string(content, os.path.dirname(filename), resolve, unresolved_value)
-        except IOError as e:
-            if required:
-                raise e
-            logger.warn('Cannot include file %s. File does not exist or cannot be read.', filename)
-            return []
+        if required and not os.path.exists(filename):
+            raise ConfigException("Required file not found: %s" % filename)
+
+        with codecs.open(filename, 'r', encoding=encoding) as f:
+            content = f.read()
+
+        basedir = os.path.dirname(os.path.abspath(filename))
+        return ConfigParser.parse(content, basedir=basedir, resolve=resolve, unresolved_value=unresolved_value)
 
     @classmethod
-    def parse_URL(cls, url, timeout=None, resolve=True, required=False, unresolved_value=DEFAULT_SUBSTITUTION):
+    def parse_URL(cls, url, timeout=None, resolve=True, required=False,
+        unresolved_value=DEFAULT_SUBSTITUTION):
         """Parse URL
 
         :param url: url to parse
@@ -160,21 +161,22 @@ class ConfigFactory(object):
         :return: Config object or []
         :type return: Config or list
         """
-        socket_timeout = socket._GLOBAL_DEFAULT_TIMEOUT if timeout is None else timeout
-
         try:
-            with contextlib.closing(urlopen(url, timeout=socket_timeout)) as fd:
-                content = fd.read() if use_urllib2 else fd.read().decode('utf-8')
-                return cls.parse_string(content, os.path.dirname(url), resolve, unresolved_value)
-        except (HTTPError, URLError) as e:
-            logger.warn('Cannot include url %s. Resource is inaccessible.', url)
+            response = urlopen(url, timeout=timeout)
+            content = response.read().decode('utf-8')
+            return ConfigParser.parse(content, resolve=resolve, unresolved_value=unresolved_value)
+        except HTTPError as e:
             if required:
-                raise e
-            else:
-                return []
+                raise ConfigException("Failed to load URL %s: %s" % (url, e))
+            return []
+        except URLError as e:
+            if required:
+                raise ConfigException("Failed to load URL %s: %s" % (url, e))
+            return []
 
     @classmethod
-    def parse_string(cls, content, basedir=None, resolve=True, unresolved_value=DEFAULT_SUBSTITUTION):
+    def parse_string(cls, content, basedir=None, resolve=True,
+        unresolved_value=DEFAULT_SUBSTITUTION):
         """Parse string
 
         :param content: content to parse
@@ -188,7 +190,7 @@ class ConfigFactory(object):
         :return: Config object
         :type return: Config
         """
-        return ConfigParser().parse(content, basedir, resolve, unresolved_value)
+        return ConfigParser.parse(content, basedir=basedir, resolve=resolve, unresolved_value=unresolved_value)
 
     @classmethod
     def from_dict(cls, dictionary, root=False):
@@ -198,19 +200,13 @@ class ConfigFactory(object):
         :return: Config object
         :type return: Config
         """
-
-        def create_tree(value):
+        config_tree = ConfigTree(root=root)
+        for key, value in dictionary.items():
             if isinstance(value, dict):
-                res = ConfigTree(root=root)
-                for key, child_value in value.items():
-                    res.put(key, create_tree(child_value))
-                return res
-            if isinstance(value, list):
-                return [create_tree(v) for v in value]
+                config_tree[key] = cls.from_dict(value, root=False)
             else:
-                return value
-
-        return create_tree(dictionary)
+                config_tree[key] = value
+        return config_tree
 
 
 class ConfigParser(object):
