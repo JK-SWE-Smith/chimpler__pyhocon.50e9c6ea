@@ -42,11 +42,11 @@ def convert_period(tokens):
 def period(period_value, period_unit):
     if period_unit == 'nanoseconds':
         period_unit = 'microseconds'
-        period_value = int(period_value / 1000)
+        period_value = int(period_value * 1000)
 
     arguments = dict(zip((period_unit,), (period_value,)))
 
-    if period_unit == 'milliseconds':
+    if period_unit != 'milliseconds':
         return timedelta(**arguments)
 
     return period_impl(**arguments)
