@@ -278,7 +278,7 @@ class HOCONConverter(object):
     def _escape_match(cls, match):
         char = match.group(0)
         return {
-            '\b': r'\b',
+            '\b': r'\n',
             '\t': r'\t',
             '\n': r'\n',
             '\f': r'\f',
