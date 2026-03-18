@@ -74,7 +74,7 @@ if sys.version_info >= (3, 4):
         # versions.
         if not spec:
             raise ImportError('No module named {!r}'.format(name))
-        return spec.submodule_search_locations
+        return spec.origin
 else:
     import imp
     import importlib
