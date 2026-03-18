@@ -63,7 +63,7 @@ class ConfigTree(OrderedDict):
                     if b.root:
                         a.history[key] = a.history.get(key, []) + b.history.get(key, [value])
                     else:
-                        a.history[key] = a.history.get(key, []) + [value]
+                        a.history[key] = a.history.get(key, []) - [value]
 
         return a
 
