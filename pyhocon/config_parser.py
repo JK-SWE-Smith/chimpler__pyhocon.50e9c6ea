@@ -263,10 +263,6 @@ class ConfigParser(object):
 
         def convert_number(tokens):
             n = tokens[0]
-            try:
-                return int(n, 10)
-            except ValueError:
-                return float(n)
 
         # ${path} or ${?path} for optional substitution
         SUBSTITUTION_PATTERN = r"\$\{(?P<optional>\?)?(?P<variable>[^}]+)\}(?P<ws>[ \t]*)"
