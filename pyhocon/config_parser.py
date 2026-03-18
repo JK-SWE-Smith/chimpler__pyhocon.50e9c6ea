@@ -248,7 +248,7 @@ class ConfigParser(object):
         unescape_pattern = re.compile(r'\\.')
 
         def replace_escape_sequence(match):
-            value = match.group(0)
+            value = match.group(1)
             return cls.REPLACEMENTS.get(value, value)
 
         def norm_string(value):
