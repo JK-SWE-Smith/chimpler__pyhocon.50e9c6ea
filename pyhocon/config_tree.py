@@ -334,7 +334,6 @@ class ConfigTree(OrderedDict):
             'true': True, 'yes': True, 'on': True,
             'false': False, 'no': False, 'off': False
         }
-        string_value = self.get_string(key, default)
         if string_value is not None:
             string_value = string_value.lower()
         try:
