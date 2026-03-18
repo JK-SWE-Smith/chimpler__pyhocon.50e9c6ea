@@ -307,14 +307,6 @@ class ConfigParser(object):
                     url = value
                 else:
                     file = value
-            elif len(final_tokens) == 2:  # include url("test") or file("test")
-                value = final_tokens[1].value if isinstance(final_tokens[1], ConfigQuotedString) else final_tokens[1]
-                if final_tokens[0] == 'url':
-                    url = value
-                elif final_tokens[0] == 'package':
-                    file = cls.resolve_package_path(value)
-                else:
-                    file = value
 
             if url is not None:
                 logger.debug('Loading config from url %s', url)
@@ -343,30 +335,6 @@ class ConfigParser(object):
                     )
                     logger.debug('%s Result: %s', _prefix, obj)
                     return obj
-
-                if '*' in path or '?' in path:
-                    paths = glob(path, recursive=True)
-                    obj = None
-
-                    def _merge(a, b):
-                        if a is None or b is None:
-                            return a or b
-                        elif isinstance(a, ConfigTree) and isinstance(b, ConfigTree):
-                            return ConfigTree.merge_configs(a, b)
-                        elif isinstance(a, list) and isinstance(b, list):
-                            return a + b
-                        else:
-                            raise ConfigException('Unable to make such include (merging unexpected types: {a} and {b}',
-                                                  a=type(a), b=type(b))
-
-                    logger.debug('%s Loading following configs: %s', _prefix, paths)
-                    for p in paths:
-                        obj = _merge(obj, _load(p))
-                    logger.debug('%s Result: %s', _prefix, obj)
-
-                else:
-                    logger.debug('%s Loading single config: %s', _prefix, path)
-                    obj = _load(path)
 
             else:
                 raise ConfigException('No file or URL specified at: {loc}: {instring}', loc=loc, instring=instring)
