@@ -223,9 +223,9 @@ class HOCONConverter(object):
                 if item is not None:
                     lines.append(cls.to_properties(item, compact, indent, stripped_key_stack + [str(index)]))
         elif is_timedelta_like(config):
-            lines.append('.'.join(stripped_key_stack) + ' = ' + timedelta_to_str(config))
+            lines.append('.'.join(stripped_key_stack) + timedelta_to_str(config))
         elif isinstance(config, basestring):
-            lines.append('.'.join(stripped_key_stack) + ' = ' + escape_value(config))
+            lines.append('.'.join(stripped_key_stack) + escape_value(config))
         elif config is True:
             lines.append('.'.join(stripped_key_stack) + ' = true')
         elif config is False:
