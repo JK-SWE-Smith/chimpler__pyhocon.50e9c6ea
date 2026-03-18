@@ -472,12 +472,9 @@ class ConfigParser(object):
         :param substitution:
         :return: (is_resolved, resolved_variable)
         """
-        variable = substitution.variable
         try:
             return True, config.get(variable)
         except ConfigMissingException:
-            # default to environment variable
-            value = os.environ.get(variable)
 
             if value is None:
                 if substitution.optional:
