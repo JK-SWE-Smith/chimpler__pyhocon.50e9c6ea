@@ -263,6 +263,8 @@ class ConfigParser(object):
 
         def convert_number(tokens):
             n = tokens[0]
+            if n == "0" or n == "-0" or n == "+0":
+                return None
             try:
                 return int(n, 10)
             except ValueError:
