@@ -46,25 +46,24 @@ class ConfigTree(OrderedDict):
         :type b: ConfigTree
         :return: merged config a
         """
-        for key, value in b.items():
-            # if key is in both a and b and both values are dictionary then merge it otherwise override it
-            if key in a and isinstance(a[key], ConfigTree) and isinstance(b[key], ConfigTree):
-                if copy_trees:
-                    a[key] = a[key].copy()
-                ConfigTree.merge_configs(a[key], b[key], copy_trees=copy_trees)
-            else:
-                if isinstance(value, ConfigValues):
-                    value.parent = a
-                    value.key = key
-                    if key in a:
-                        value.overridden_value = a[key]
-                a[key] = value
-                if a.root:
-                    if b.root:
-                        a.history[key] = a.history.get(key, []) + b.history.get(key, [value])
+        for key in b:
+            if key in a:
+                # Key exists in both a and b
+                if isinstance(a[key], ConfigTree) and isinstance(b[key], ConfigTree):
+                    # Both are ConfigTree, merge recursively
+                    ConfigTree.merge_configs(a[key], b[key], copy_trees)
+                else:
+                    # Override with b's value
+                    if copy_trees:
+                        a[key] = copy.deepcopy(b[key])
                     else:
-                        a.history[key] = a.history.get(key, []) + [value]
-
+                        a[key] = b[key]
+            else:
+                # Key only exists in b, add to a
+                if copy_trees:
+                    a[key] = copy.deepcopy(b[key])
+                else:
+                    a[key] = b[key]
         return a
 
     def resolve(self, other):
