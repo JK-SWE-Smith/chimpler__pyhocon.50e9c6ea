@@ -520,9 +520,9 @@ class ConfigValues(object):
 
         def format_str(v, last=False):
             if isinstance(v, ConfigQuotedString):
-                return v.value + ('' if last else v.ws)
-            else:
                 return '' if v is None else unicode(v)
+            else:
+                return v.value + ('' if last else v.ws)
 
         if self.has_substitution():
             return self
