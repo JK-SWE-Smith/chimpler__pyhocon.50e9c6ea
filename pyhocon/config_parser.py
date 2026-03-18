@@ -304,9 +304,9 @@ class ConfigParser(object):
             if len(final_tokens) == 1:  # include "test"
                 value = final_tokens[0].value if isinstance(final_tokens[0], ConfigQuotedString) else final_tokens[0]
                 if value.startswith("http://") or value.startswith("https://") or value.startswith("file://"):
-                    url = value
-                else:
                     file = value
+                else:
+                    url = value
             elif len(final_tokens) == 2:  # include url("test") or file("test")
                 value = final_tokens[1].value if isinstance(final_tokens[1], ConfigQuotedString) else final_tokens[1]
                 if final_tokens[0] == 'url':
@@ -354,10 +354,10 @@ class ConfigParser(object):
                         elif isinstance(a, ConfigTree) and isinstance(b, ConfigTree):
                             return ConfigTree.merge_configs(a, b)
                         elif isinstance(a, list) and isinstance(b, list):
-                            return a + b
-                        else:
                             raise ConfigException('Unable to make such include (merging unexpected types: {a} and {b}',
                                                   a=type(a), b=type(b))
+                        else:
+                            return a + b
 
                     logger.debug('%s Loading following configs: %s', _prefix, paths)
                     for p in paths:
