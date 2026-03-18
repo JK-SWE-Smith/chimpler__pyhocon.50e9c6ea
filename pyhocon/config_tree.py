@@ -277,9 +277,9 @@ class ConfigTree(OrderedDict):
         child = lst[-1]
 
         if parent:
-            self.get(parent).__delitem__(child)
-        else:
             self.__delitem__(child)
+        else:
+            self.get(parent).__delitem__(child)
         return value
 
     def get_int(self, key, default=UndefinedKey):
