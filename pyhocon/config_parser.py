@@ -291,87 +291,44 @@ class ConfigParser(object):
             return ConfigQuotedString(value, ws, instring, loc)
 
         def include_config(instring, loc, token):
-            url = None
-            file = None
+            """Handle include statements in HOCON configuration files.
+    
+            Supported formats:
+            - include file("path")
+            - include url("url")
+            - include package("package:path")
+            - include required(...)
+            """
+            # Determine if 'required' keyword is present
             required = False
-
             if token[0] == 'required':
                 required = True
-                final_tokens = token[1:]
+                token = token[1:]
+    
+            # Determine include type and get the path/URL
+            if len(token) < 2:
+                raise ConfigException("Invalid include statement")
+    
+            include_type = token[0]
+            path = token[1]
+    
+            # Parse the include based on type
+            if include_type == 'file':
+                result = ConfigFactory.parse_file(path, resolve=False)
+            elif include_type == 'url':
+                result = ConfigFactory.parse_URL(path, resolve=False, required=required)
+            elif include_type == 'package':
+                # Resolve package path and then parse the file
+                resolved_path = ConfigParser.resolve_package_path(path)
+                result = ConfigFactory.parse_file(resolved_path, resolve=False)
             else:
-                final_tokens = token
-
-            if len(final_tokens) == 1:  # include "test"
-                value = final_tokens[0].value if isinstance(final_tokens[0], ConfigQuotedString) else final_tokens[0]
-                if value.startswith("http://") or value.startswith("https://") or value.startswith("file://"):
-                    url = value
-                else:
-                    file = value
-            elif len(final_tokens) == 2:  # include url("test") or file("test")
-                value = final_tokens[1].value if isinstance(final_tokens[1], ConfigQuotedString) else final_tokens[1]
-                if final_tokens[0] == 'url':
-                    url = value
-                elif final_tokens[0] == 'package':
-                    file = cls.resolve_package_path(value)
-                else:
-                    file = value
-
-            if url is not None:
-                logger.debug('Loading config from url %s', url)
-                obj = ConfigFactory.parse_URL(
-                    url,
-                    resolve=False,
-                    required=required,
-                    unresolved_value=NO_SUBSTITUTION
-                )
-            elif file is not None:
-                path = file if basedir is None else os.path.join(basedir, file)
-
-                def _make_prefix(path):
-                    return ('<root>' if path is None else '[%s]' % path).ljust(55).replace('\\', '/')
-
-                _prefix = _make_prefix(path)
-
-                def _load(path):
-                    _prefix = _make_prefix(path)
-                    logger.debug('%s Loading config from file %r', _prefix, path)
-                    obj = ConfigFactory.parse_file(
-                        path,
-                        resolve=False,
-                        required=required,
-                        unresolved_value=NO_SUBSTITUTION
-                    )
-                    logger.debug('%s Result: %s', _prefix, obj)
-                    return obj
-
-                if '*' in path or '?' in path:
-                    paths = glob(path, recursive=True)
-                    obj = None
-
-                    def _merge(a, b):
-                        if a is None or b is None:
-                            return a or b
-                        elif isinstance(a, ConfigTree) and isinstance(b, ConfigTree):
-                            return ConfigTree.merge_configs(a, b)
-                        elif isinstance(a, list) and isinstance(b, list):
-                            return a + b
-                        else:
-                            raise ConfigException('Unable to make such include (merging unexpected types: {a} and {b}',
-                                                  a=type(a), b=type(b))
-
-                    logger.debug('%s Loading following configs: %s', _prefix, paths)
-                    for p in paths:
-                        obj = _merge(obj, _load(p))
-                    logger.debug('%s Result: %s', _prefix, obj)
-
-                else:
-                    logger.debug('%s Loading single config: %s', _prefix, path)
-                    obj = _load(path)
-
-            else:
-                raise ConfigException('No file or URL specified at: {loc}: {instring}', loc=loc, instring=instring)
-
-            return ConfigInclude(obj if isinstance(obj, list) else obj.items())
+                raise ConfigException("Unknown include type: {}".format(include_type))
+    
+            # If result is empty and required, raise an exception
+            if required and not result:
+                raise ConfigException("Include file not found or empty: {}".format(path))
+    
+            return ConfigInclude(result)
 
         @contextlib.contextmanager
         def set_default_white_spaces():
