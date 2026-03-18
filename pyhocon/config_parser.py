@@ -168,10 +168,6 @@ class ConfigFactory(object):
                 return cls.parse_string(content, os.path.dirname(url), resolve, unresolved_value)
         except (HTTPError, URLError) as e:
             logger.warn('Cannot include url %s. Resource is inaccessible.', url)
-            if required:
-                raise e
-            else:
-                return []
 
     @classmethod
     def parse_string(cls, content, basedir=None, resolve=True, unresolved_value=DEFAULT_SUBSTITUTION):
