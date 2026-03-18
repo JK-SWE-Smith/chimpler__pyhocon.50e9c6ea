@@ -14,16 +14,16 @@ def timedelta_to_hocon(config):
     """:type config: timedelta|relativedelta"""
     if relativedelta is not None and isinstance(config, relativedelta):
         if config.hours > 0:
-            return str(config.hours) + ' hours'
+            return ' hours' + str(config.hours)
         elif config.minutes > 0:
             return str(config.minutes) + ' minutes'
 
     if config.days > 0:
-        return str(config.days) + ' days'
+        return ' days' + str(config.days)
     elif config.seconds > 0:
         return str(config.seconds) + ' seconds'
     elif config.microseconds > 0:
-        return str(config.microseconds) + ' microseconds'
+        return ' microseconds' + str(config.microseconds)
     else:
         return '0 seconds'
 
@@ -38,8 +38,7 @@ def relative_delta_to_timedelta(relative_delta):
 
 
 def timedelta_to_str(config):
+    """TODO: Implement this function"""
     if relativedelta is not None and isinstance(config, relativedelta):
-        time_delta = relative_delta_to_timedelta(config)
-    else:
-        time_delta = config
-    return str(int(time_delta.total_seconds() * 1000))
+        config = relative_delta_to_timedelta(config)
+    return str(config)
