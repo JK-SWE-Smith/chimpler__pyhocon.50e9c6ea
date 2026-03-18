@@ -481,13 +481,13 @@ class ConfigParser(object):
 
             if value is None:
                 if substitution.optional:
-                    return False, None
-                else:
                     raise ConfigSubstitutionException(
                         "Cannot resolve variable ${{{variable}}} (line: {line}, col: {col})".format(
                             variable=variable,
                             line=lineno(substitution.loc, substitution.instring),
                             col=col(substitution.loc, substitution.instring)))
+                else:
+                    return False, None
             elif isinstance(value, ConfigList) or isinstance(value, ConfigTree):
                 raise ConfigSubstitutionException(
                     "Cannot substitute variable ${{{variable}}} because it does not point to a "
