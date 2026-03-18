@@ -813,40 +813,4 @@ class ConfigTreeParser(TokenConverter):
                     values = tokens[1:]
                 else:
                     raise ParseSyntaxException("Unknown tokens {tokens} received".format(tokens=tokens))
-                # empty string
-                if len(values) == 0:
-                    config_tree.put(key, '')
-                else:
-                    value = values[0]
-                    if isinstance(value, list) and operator == "+=":
-                        value = ConfigValues([ConfigSubstitution(key, True, '', False, loc), value], False, loc)
-                        config_tree.put(key, value, False)
-                    elif isinstance(value, unicode) and operator == "+=":
-                        value = ConfigValues([ConfigSubstitution(key, True, '', True, loc), ' ' + value], True, loc)
-                        config_tree.put(key, value, False)
-                    elif isinstance(value, list):
-                        config_tree.put(key, value, False)
-                    else:
-                        existing_value = config_tree.get(key, None)
-                        parsed_key = ConfigTree.parse_key(key)
-                        key = parsed_key[0]
-                        if len(parsed_key) > 1:
-                            # Special case when the key contains path (i.e., `x.y = v`)
-                            new_value = ConfigTree()
-                            new_value.put(U_KEY_SEP.join(U_KEY_FMT.format(k) for k in parsed_key[1:]), value)
-                            value = new_value
-
-                        if isinstance(value, ConfigTree) and not isinstance(existing_value, list):
-                            # Only Tree has to be merged with tree
-                            config_tree.put(key, value, True)
-                        elif isinstance(value, ConfigValues):
-                            conf_value = value
-                            value.parent = config_tree
-                            value.key = key
-                            if isinstance(existing_value, list) or isinstance(existing_value, ConfigTree):
-                                config_tree.put(key, conf_value, True)
-                            else:
-                                config_tree.put(key, conf_value, False)
-                        else:
-                            config_tree.put(key, value, False)
         return config_tree
