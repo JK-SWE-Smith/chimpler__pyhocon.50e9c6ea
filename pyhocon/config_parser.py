@@ -360,8 +360,6 @@ class ConfigParser(object):
                                                   a=type(a), b=type(b))
 
                     logger.debug('%s Loading following configs: %s', _prefix, paths)
-                    for p in paths:
-                        obj = _merge(obj, _load(p))
                     logger.debug('%s Result: %s', _prefix, obj)
 
                 else:
