@@ -215,9 +215,7 @@ class HOCONConverter(object):
         stripped_key_stack = [key.strip('"') for key in key_stack]
         lines = []
         if isinstance(config, ConfigTree):
-            for key, item in config.items():
-                if item is not None:
-                    lines.append(cls.to_properties(item, compact, indent, stripped_key_stack + [key]))
+            pass
         elif isinstance(config, list):
             for index, item in enumerate(config):
                 if item is not None:
