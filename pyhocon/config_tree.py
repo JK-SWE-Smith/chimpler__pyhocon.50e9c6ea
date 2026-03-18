@@ -441,18 +441,46 @@ class ConfigTree(OrderedDict):
         :return: this config as an OrderedDict
         :type return: OrderedDict
         """
-
-        def plain_value(v):
-            if isinstance(v, list):
-                return [plain_value(e) for e in v]
-            elif isinstance(v, ConfigTree):
-                return v.as_plain_ordered_dict()
+        result = OrderedDict()
+        for key, value in self.items():
+            if isinstance(value, ConfigTree):
+                converted_value = value.as_plain_ordered_dict()
+            elif isinstance(value, ConfigValues):
+                converted_value = value.transform()
+                if isinstance(converted_value, ConfigTree):
+                    converted_value = converted_value.as_plain_ordered_dict()
+                elif isinstance(converted_value, list):
+                    converted_value = [self._convert_list_item(item) for item in converted_value]
+            elif isinstance(value, NoneValue):
+                converted_value = None
+            elif isinstance(value, list):
+                converted_value = [self._convert_list_item(item) for item in value]
             else:
-                if isinstance(v, ConfigValues):
-                    raise ConfigException("The config tree contains unresolved elements")
-                return v
+                converted_value = copy.deepcopy(value)
+        
+            result[key] = converted_value
+    
+        return result
 
-        return OrderedDict((key.strip('"'), plain_value(value)) for key, value in self.items())
+
+    def _convert_list_item(self, item):
+        """Helper method to convert a list item to a plain Python object."""
+        if isinstance(item, ConfigTree):
+            return item.as_plain_ordered_dict()
+        elif isinstance(item, ConfigValues):
+            converted = item.transform()
+            if isinstance(converted, ConfigTree):
+                return converted.as_plain_ordered_dict()
+            elif isinstance(converted, list):
+                return [self._convert_list_item(i) for i in converted]
+            else:
+                return converted
+        elif isinstance(item, NoneValue):
+            return None
+        elif isinstance(item, list):
+            return [self._convert_list_item(i) for i in item]
+        else:
+            return copy.deepcopy(item)
 
 
 class ConfigList(list):
