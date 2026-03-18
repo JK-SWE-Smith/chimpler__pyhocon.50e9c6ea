@@ -150,6 +150,7 @@ class HOCONConverter(object):
         return lines
 
     @classmethod
+    @classmethod
     def to_yaml(cls, config, compact=False, indent=2, level=0):
         """Convert HOCON input into a YAML output
 
@@ -158,37 +159,51 @@ class HOCONConverter(object):
         """
         lines = ""
         if isinstance(config, ConfigTree):
-            if len(config) > 0:
-                if level > 0:
-                    lines += '\n'
+            if len(config) == 0:
+                lines += '{}'
+            else:
                 bet_lines = []
                 for key, item in config.items():
-                    bet_lines.append('{indent}{key}: {value}'.format(
-                        indent=''.rjust(level * indent, ' '),
-                        key=key.strip('"'),  # for dotted keys enclosed with "" to not be interpreted as nested key,
-                        value=cls.to_yaml(item, compact, indent, level + 1))
-                    )
+                    new_key = key.strip('"')
+                    new_value = cls.to_yaml(item, compact, indent, level + 1)
+                    # In YAML, if the value is a dict/object, we put key on its own line
+                    if isinstance(item, ConfigTree) and len(item) > 0:
+                        bet_lines.append('{indent}{key}:\n{value}'.format(
+                            indent=''.rjust(level * indent, ' '),
+                            key=new_key,
+                            value=new_value))
+                    else:
+                        bet_lines.append('{indent}{key}: {value}'.format(
+                            indent=''.rjust(level * indent, ' '),
+                            key=new_key,
+                            value=new_value))
                 lines += '\n'.join(bet_lines)
         elif isinstance(config, list):
-            config_list = [line for line in config if line is not None]
-            if len(config_list) == 0:
+            if len(config) == 0:
                 lines += '[]'
             else:
-                lines += '\n'
                 bet_lines = []
-                for item in config_list:
-                    bet_lines.append('{indent}- {value}'.format(indent=''.rjust(level * indent, ' '),
-                                                                value=cls.to_yaml(item, compact, indent, level + 1)))
+                for item in config:
+                    bet_lines.append('{indent}- {item}'.format(
+                        indent=''.rjust(level * indent, ' '),
+                        item=cls.to_yaml(item, compact, indent, level + 1)))
                 lines += '\n'.join(bet_lines)
-        elif is_timedelta_like(config):
-            lines += timedelta_to_str(config)
-        elif isinstance(config, basestring):
-            # if it contains a \n then it's multiline
-            lines = config.split('\n')
-            if len(lines) == 1:
-                lines = config
+        elif isinstance(config, ConfigValues):
+            lines = ''.join(cls.to_yaml(o, compact, indent, level) for o in config.tokens)
+        elif isinstance(config, ConfigSubstitution):
+            lines = '${'
+            if config.optional:
+                lines += '?'
+            lines += config.variable + '}' + config.ws
+        elif isinstance(config, ConfigQuotedString):
+            if '\n' in config.value and len(config.value) > 1:
+                lines = '"""{value}"""'.format(value=config.value)
             else:
-                lines = '|\n' + '\n'.join([line.rjust(level * indent, ' ') for line in lines])
+                lines = '"{value}"'.format(value=cls._escape_string(config.value))
+        elif is_timedelta_like(config):
+            lines += timedelta_to_hocon(config)
+        elif isinstance(config, basestring):
+            lines = json.dumps(config, ensure_ascii=False)
         elif config is None or isinstance(config, NoneValue):
             lines = 'null'
         elif config is True:
