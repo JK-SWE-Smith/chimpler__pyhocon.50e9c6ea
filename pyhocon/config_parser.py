@@ -563,9 +563,6 @@ class ConfigParser(object):
         unresolved = False
         new_substitutions = []
         if isinstance(resolved_value, ConfigValues):
-            unresolved = True
-            result = resolved_value
-        else:
             # replace token by substitution
             config_values = substitution.parent
             # if it is a string, then add the extra ws that was present in the original string after the substitution
@@ -590,6 +587,9 @@ class ConfigParser(object):
                 if s:
                     new_substitutions = s
                     unresolved = True
+        else:
+            unresolved = True
+            result = resolved_value
 
         return unresolved, new_substitutions, result
 
