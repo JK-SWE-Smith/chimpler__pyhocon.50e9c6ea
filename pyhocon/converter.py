@@ -75,10 +75,11 @@ class HOCONConverter(object):
         return lines
 
     @classmethod
+    @classmethod
     def to_hocon(cls, config, compact=False, indent=2, level=0):
         """Convert HOCON input into a HOCON output
 
-        :return: JSON string representation
+        :return: HOCON string representation
         :type return: basestring
         """
         lines = ""
@@ -86,59 +87,59 @@ class HOCONConverter(object):
             if len(config) == 0:
                 lines += '{}'
             else:
-                if level > 0:  # don't display { at root level
+                if not compact:
                     lines += '{\n'
                 bet_lines = []
-
                 for key, item in config.items():
-                    if compact:
-                        full_key = key
-                        while isinstance(item, ConfigTree) and len(item) == 1:
-                            key, item = next(iter(item.items()))
-                            full_key += '.' + key
-                    else:
-                        full_key = key
-
-                    bet_lines.append('{indent}{key}{assign_sign} {value}'.format(
-                        indent=''.rjust(level * indent, ' '),
-                        key=full_key,
-                        assign_sign='' if isinstance(item, dict) else ' =',
-                        value=cls.to_hocon(item, compact, indent, level + 1))
+                    new_key = key.strip('"')  # for dotted keys enclosed with "" to not be interpreted as nested key
+                    new_value = cls.to_hocon(item, compact, indent, level + 1)
+                    bet_lines.append('{indent}{key}: {value}'.format(
+                        indent=''.rjust((level + 1) * indent, ' ') if not compact else '',
+                        key=new_key,
+                        value=new_value)
                     )
-                lines += '\n'.join(bet_lines)
-
-                if level > 0:  # don't display { at root level
-                    lines += '\n{indent}}}'.format(indent=''.rjust((level - 1) * indent, ' '))
+                lines += ',\n'.join(bet_lines)
+                if not compact:
+                    lines += '\n{indent}}}'.format(indent=''.rjust(level * indent, ' '))
+                else:
+                    lines += '}'
         elif isinstance(config, list):
             if len(config) == 0:
                 lines += '[]'
             else:
-                lines += '[\n'
+                if not compact:
+                    lines += '[\n'
                 bet_lines = []
                 for item in config:
-                    bet_lines.append('{indent}{value}'.format(indent=''.rjust(level * indent, ' '),
-                                                              value=cls.to_hocon(item, compact, indent, level + 1)))
-                lines += '\n'.join(bet_lines)
-                lines += '\n{indent}]'.format(indent=''.rjust((level - 1) * indent, ' '))
-        elif isinstance(config, basestring):
-            if '\n' in config and len(config) > 1:
-                lines = '"""{value}"""'.format(value=config)  # multilines
-            else:
-                lines = '"{value}"'.format(value=cls._escape_string(config))
-        elif isinstance(config, ConfigValues):
-            lines = ''.join(cls.to_hocon(o, compact, indent, level) for o in config.tokens)
-        elif isinstance(config, ConfigSubstitution):
-            lines = '${'
-            if config.optional:
-                lines += '?'
-            lines += config.variable + '}' + config.ws
+                    bet_lines.append('{indent}{value}'.format(
+                        indent=''.rjust((level + 1) * indent, ' ') if not compact else '',
+                        value=cls.to_hocon(item, compact, indent, level + 1))
+                    )
+                lines += ',\n'.join(bet_lines)
+                if not compact:
+                    lines += '\n{indent}]'.format(indent=''.rjust(level * indent, ' '))
+                else:
+                    lines += ']'
         elif isinstance(config, ConfigQuotedString):
-            if '\n' in config.value and len(config.value) > 1:
-                lines = '"""{value}"""'.format(value=config.value)  # multilines
+            lines = config.value
+        elif isinstance(config, ConfigSubstitution):
+            lines = '${' + config.value + '}'
+        elif isinstance(config, ConfigValues):
+            # ConfigValues can contain concatenated values or other complex types
+            # Try to get the value or stringify it
+            if hasattr(config, 'value'):
+                lines = cls.to_hocon(config.value, compact, indent, level)
             else:
-                lines = '"{value}"'.format(value=cls._escape_string(config.value))
+                lines = str(config)
         elif is_timedelta_like(config):
-            lines += timedelta_to_hocon(config)
+            lines += timedelta_to_str(config)
+        elif isinstance(config, basestring):
+            # Check if string needs quoting
+            # Unquote simple strings that don't contain special characters
+            if config and not any(c in config for c in ':{}[]=!#`^?"\'\\\n\t\r') and not config.strip() != config:
+                lines = config
+            else:
+                lines = json.dumps(config, ensure_ascii=False)
         elif config is None or isinstance(config, NoneValue):
             lines = 'null'
         elif config is True:
