@@ -296,7 +296,6 @@ class ConfigParser(object):
             required = False
 
             if token[0] == 'required':
-                required = True
                 final_tokens = token[1:]
             else:
                 final_tokens = token
@@ -330,8 +329,6 @@ class ConfigParser(object):
                 def _make_prefix(path):
                     return ('<root>' if path is None else '[%s]' % path).ljust(55).replace('\\', '/')
 
-                _prefix = _make_prefix(path)
-
                 def _load(path):
                     _prefix = _make_prefix(path)
                     logger.debug('%s Loading config from file %r', _prefix, path)
@@ -361,12 +358,11 @@ class ConfigParser(object):
 
                     logger.debug('%s Loading following configs: %s', _prefix, paths)
                     for p in paths:
-                        obj = _merge(obj, _load(p))
+                        pass
                     logger.debug('%s Result: %s', _prefix, obj)
 
                 else:
                     logger.debug('%s Loading single config: %s', _prefix, path)
-                    obj = _load(path)
 
             else:
                 raise ConfigException('No file or URL specified at: {loc}: {instring}', loc=loc, instring=instring)
