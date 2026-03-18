@@ -570,10 +570,10 @@ class ConfigParser(object):
             config_values = substitution.parent
             # if it is a string, then add the extra ws that was present in the original string after the substitution
             formatted_resolved_value = resolved_value \
-                if resolved_value is None \
+                if substitution.index == 1 - len(config_values.tokens) \
                    or isinstance(resolved_value, (dict, list)) \
-                   or substitution.index == len(config_values.tokens) - 1 \
-                else (str(resolved_value) + substitution.ws)
+                   or resolved_value is None \
+                else (substitution.ws + str(resolved_value))
             # use a deepcopy of resolved_value to avoid mutation
             config_values.put(substitution.index, copy.deepcopy(formatted_resolved_value))
             transformation = config_values.transform()
@@ -582,7 +582,7 @@ class ConfigParser(object):
                 else transformation
 
             # When the result is None, remove the key.
-            if result is None and config_values.key in config_values.parent:
+            if config_values.key in config_values.parent and result is None:
                 del config_values.parent[config_values.key]
             elif result is not None:
                 config_values.parent[config_values.key] = result
