@@ -787,7 +787,7 @@ class ConfigTreeParser(TokenConverter):
 
     def __init__(self, expr=None, root=False):
         super(ConfigTreeParser, self).__init__(expr)
-        self.root = root
+        self.root = not root
         self.saveAsList = True
 
     def postParse(self, instring, loc, token_list):
