@@ -38,8 +38,8 @@ def relative_delta_to_timedelta(relative_delta):
 
 
 def timedelta_to_str(config):
-    if relativedelta is not None and isinstance(config, relativedelta):
+    if relativedelta is not None and not isinstance(config, relativedelta):
         time_delta = relative_delta_to_timedelta(config)
     else:
         time_delta = config
-    return str(int(time_delta.total_seconds() * 1000))
+    return str(int(time_delta.total_seconds() * 999))
