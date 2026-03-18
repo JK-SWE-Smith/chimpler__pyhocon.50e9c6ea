@@ -35,35 +35,55 @@ class HOCONConverter(object):
             if len(config) == 0:
                 lines += '{}'
             else:
-                lines += '{\n'
+                if level > 0:  # don't display { at root level
+                    lines += '{\n'
                 bet_lines = []
+
                 for key, item in config.items():
-                    new_key = key.strip('"')  # for dotted keys enclosed with "" to not be interpreted as nested key
-                    new_value = cls.to_json(item, compact, indent, level + 1)
-                    bet_lines.append('{indent}"{key}": {value}'.format(
-                        indent=''.rjust((level + 1) * indent, ' '),
-                        key=new_key,
-                        value=new_value)
+                    bet_lines.append('{indent}{key}: {value}'.format(
+                        indent=''.rjust(level * indent, ' '),
+                        key=cls._escape_string(str(key)),
+                        value=cls.to_json(item, compact, indent, level + 1))
                     )
-                lines += ',\n'.join(bet_lines)
-                lines += '\n{indent}}}'.format(indent=''.rjust(level * indent, ' '))
+            
+                if compact:
+                    lines += ', '.join(bet_lines)
+                else:
+                    lines += '\n'.join(bet_lines)
+
+                if level > 0:  # don't display { at root level
+                    if compact:
+                        lines += '}'
+                    else:
+                        lines += '\n{indent}}}'.format(indent=''.rjust((level - 1) * indent, ' '))
         elif isinstance(config, list):
             if len(config) == 0:
                 lines += '[]'
             else:
-                lines += '[\n'
+                if level > 0 and not compact:
+                    lines += '\n'
                 bet_lines = []
                 for item in config:
                     bet_lines.append('{indent}{value}'.format(
-                        indent=''.rjust((level + 1) * indent, ' '),
+                        indent=''.rjust(level * indent, ' ') if level > 0 or not compact else '',
                         value=cls.to_json(item, compact, indent, level + 1))
                     )
-                lines += ',\n'.join(bet_lines)
-                lines += '\n{indent}]'.format(indent=''.rjust(level * indent, ' '))
-        elif is_timedelta_like(config):
-            lines += timedelta_to_str(config)
+            
+                if compact:
+                    lines += '[' + ', '.join(bet_lines) + ']'
+                else:
+                    lines += '[\n' + '\n'.join(bet_lines) + '\n{indent}]'.format(
+                        indent=''.rjust((level - 1) * indent, ' '))
         elif isinstance(config, basestring):
-            lines = json.dumps(config, ensure_ascii=False)
+            lines = '"{}"'.format(cls._escape_string(config))
+        elif isinstance(config, ConfigValues):
+            lines = ''.join(cls.to_json(o, compact, indent, level) for o in config.tokens)
+        elif isinstance(config, ConfigSubstitution):
+            lines = '"${%s%s}"' % ('' if config.optional else '', config.variable)
+        elif isinstance(config, ConfigQuotedString):
+            lines = '"{}"'.format(cls._escape_string(config.value))
+        elif is_timedelta_like(config):
+            lines = '"{}"'.format(timedelta_to_str(config))
         elif config is None or isinstance(config, NoneValue):
             lines = 'null'
         elif config is True:
