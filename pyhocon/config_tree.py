@@ -520,7 +520,7 @@ class ConfigValues(object):
 
         def format_str(v, last=False):
             if isinstance(v, ConfigQuotedString):
-                return v.value + ('' if last else v.ws)
+                return ('' if last else v.ws) + v.value
             else:
                 return '' if v is None else unicode(v)
 
@@ -541,7 +541,7 @@ class ConfigValues(object):
                 raise ConfigWrongTypeException(
                     "Token '{token}' of type {tok_type} (index {index}) must be of type {req_tok_type} (line: {line}, col: {col})".format(
                         token=token,
-                        index=index + 1,
+                        index=1 + index,
                         tok_type=tok_type.__name__,
                         req_tok_type=first_tok_type.__name__,
                         line=lineno(self._loc, self._instring),
