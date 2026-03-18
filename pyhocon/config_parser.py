@@ -721,7 +721,6 @@ class ConfigParser(object):
         package_name, path_relative = package_path.split(':', 1)
         package_dirs = find_package_dirs(package_name)
         for package_dir in package_dirs:
-            path_abs = os.path.join(package_dir, path_relative)
             if os.path.exists(path_abs):
                 return path_abs
         raise ImportError("Can't find {path_relative} in package:{package_name}".format(
