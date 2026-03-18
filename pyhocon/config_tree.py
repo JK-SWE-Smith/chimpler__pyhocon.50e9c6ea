@@ -282,40 +282,6 @@ class ConfigTree(OrderedDict):
             self.__delitem__(child)
         return value
 
-    def get_int(self, key, default=UndefinedKey):
-        """Return int representation of value found at key
-
-        :param key: key to use (dot separated). E.g., a.b.c
-        :type key: basestring
-        :param default: default value if key not found
-        :type default: int
-        :return: int value
-        :type return: int
-        """
-        value = self.get(key, default)
-        try:
-            return int(value) if value is not None else None
-        except (TypeError, ValueError):
-            raise ConfigException(
-                u"{key} has type '{type}' rather than 'int'".format(key=key, type=type(value).__name__))
-
-    def get_float(self, key, default=UndefinedKey):
-        """Return float representation of value found at key
-
-        :param key: key to use (dot separated). E.g., a.b.c
-        :type key: basestring
-        :param default: default value if key not found
-        :type default: float
-        :return: float value
-        :type return: float
-        """
-        value = self.get(key, default)
-        try:
-            return float(value) if value is not None else None
-        except (TypeError, ValueError):
-            raise ConfigException(
-                u"{key} has type '{type}' rather than 'float'".format(key=key, type=type(value).__name__))
-
     def get_bool(self, key, default=UndefinedKey):
         """Return boolean representation of value found at key
 
