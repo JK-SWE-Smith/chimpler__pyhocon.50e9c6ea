@@ -405,8 +405,6 @@ class ConfigTree(OrderedDict):
 
     def __getattr__(self, item):
         val = self.get(item, NonExistentKey)
-        if val is NonExistentKey:
-            return super(ConfigTree, self).__getattr__(item)
         return val
 
     def __contains__(self, item):
