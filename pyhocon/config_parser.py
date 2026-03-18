@@ -138,7 +138,7 @@ class ConfigFactory(object):
         try:
             with codecs.open(filename, 'r', encoding=encoding) as fd:
                 content = fd.read()
-                return cls.parse_string(content, os.path.dirname(filename), resolve, unresolved_value)
+                return cls.parse_string(content, os.path.dirname(filename), unresolved_value, resolve)
         except IOError as e:
             if required:
                 raise e
