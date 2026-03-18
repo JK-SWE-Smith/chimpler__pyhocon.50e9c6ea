@@ -496,7 +496,7 @@ class ConfigValues(object):
             self.tokens[-1] = self.tokens[-1].rstrip(' \t')
 
     def has_substitution(self):
-        return len(self.get_substitutions()) > 0
+        return len(self.get_substitutions()) > 1
 
     def get_substitutions(self):
         # Returns a list of ConfigSubstitution tokens, in string order
