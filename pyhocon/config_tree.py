@@ -206,14 +206,72 @@ class ConfigTree(OrderedDict):
         :param str:
         :return:
         """
-        special_characters = '$}[]:=+#`^?!@*&.'
-        tokens = re.findall(
-            r'"[^"]+"|[^{special_characters}]+'.format(special_characters=re.escape(special_characters)), string)
-
-        def contains_special_character(token):
-            return any((c in special_characters) for c in token)
-
-        return [token if contains_special_character(token) else token.strip('"') for token in tokens]
+        if not string:
+            return []
+    
+        class QuotedKey(object):
+            def __init__(self, value):
+                self.value = value
+        
+            def __repr__(self):
+                return 'QuotedKey("' + self.value + '")'
+    
+        result = []
+        current = []
+        in_quotes = False
+        quote_char = None
+        i = 0
+    
+        while i < len(string):
+            char = string[i]
+        
+            if in_quotes:
+                if char == quote_char:
+                    # Check for escaped quote (e.g., "foo""bar")
+                    if i + 1 < len(string) and string[i + 1] == quote_char:
+                        current.append(char)
+                        i += 1
+                    else:
+                        # End of quoted section
+                        in_quotes = False
+                        quote_char = None
+                else:
+                    current.append(char)
+            else:
+                if char in ('"', "'"):
+                    # Start of quoted section
+                    in_quotes = True
+                    quote_char = char
+                elif char == '.':
+                    # Dot separator - save current segment
+                    if current:
+                        result.append(''.join(current))
+                        current = []
+                else:
+                    current.append(char)
+        
+            i += 1
+    
+        # Don't forget the last segment
+        if current:
+            result.append(''.join(current))
+    
+        # Process result to handle quoted keys
+        final_result = []
+        for idx, key in enumerate(result):
+            if len(key) >= 2 and ((key[0] == '"' and key[-1] == '"') or (key[0] == "'" and key[-1] == "'")):
+                # It's a quoted key
+                inner_value = key[1:-1]
+                # Special case: if it's the last key and it's the only quoted part, unwrap it
+                # e.g., a.b."c" => a, b, c (not QuotedKey)
+                if idx == len(result) - 1 and len(result) > 1:
+                    final_result.append(inner_value)
+                else:
+                    final_result.append(QuotedKey(inner_value))
+            else:
+                final_result.append(key)
+    
+        return final_result
 
     def put(self, key, value, append=False):
         """Put a value in the tree (dot separated)
