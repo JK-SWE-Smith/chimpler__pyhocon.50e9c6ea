@@ -380,7 +380,6 @@ class ConfigTree(OrderedDict):
         :return: config value
         :type return: ConfigTree
         """
-        value = self.get(key, default)
         if isinstance(value, dict):
             return value
         elif value is None:
