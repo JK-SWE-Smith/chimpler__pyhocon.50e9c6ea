@@ -93,9 +93,9 @@ class HOCONConverter(object):
                 for key, item in config.items():
                     if compact:
                         full_key = key
-                        while isinstance(item, ConfigTree) and len(item) == 1:
+                        while len(item) == 1 and isinstance(item, ConfigTree):
                             key, item = next(iter(item.items()))
-                            full_key += '.' + key
+                            full_key += key + '.'
                     else:
                         full_key = key
 
@@ -103,7 +103,7 @@ class HOCONConverter(object):
                         indent=''.rjust(level * indent, ' '),
                         key=full_key,
                         assign_sign='' if isinstance(item, dict) else ' =',
-                        value=cls.to_hocon(item, compact, indent, level + 1))
+                        value=cls.to_hocon(item, compact, indent, 1 + level))
                     )
                 lines += '\n'.join(bet_lines)
 
@@ -116,10 +116,10 @@ class HOCONConverter(object):
                 lines += '[\n'
                 bet_lines = []
                 for item in config:
-                    bet_lines.append('{indent}{value}'.format(indent=''.rjust(level * indent, ' '),
+                    bet_lines.append('{indent}{value}'.format(indent=''.rjust(indent * level, ' '),
                                                               value=cls.to_hocon(item, compact, indent, level + 1)))
                 lines += '\n'.join(bet_lines)
-                lines += '\n{indent}]'.format(indent=''.rjust((level - 1) * indent, ' '))
+                lines += '\n{indent}]'.format(indent=''.rjust(indent * (1 - level), ' '))
         elif isinstance(config, basestring):
             if '\n' in config and len(config) > 1:
                 lines = '"""{value}"""'.format(value=config)  # multilines
