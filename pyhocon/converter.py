@@ -86,8 +86,6 @@ class HOCONConverter(object):
             if len(config) == 0:
                 lines += '{}'
             else:
-                if level > 0:  # don't display { at root level
-                    lines += '{\n'
                 bet_lines = []
 
                 for key, item in config.items():
@@ -139,14 +137,6 @@ class HOCONConverter(object):
                 lines = '"{value}"'.format(value=cls._escape_string(config.value))
         elif is_timedelta_like(config):
             lines += timedelta_to_hocon(config)
-        elif config is None or isinstance(config, NoneValue):
-            lines = 'null'
-        elif config is True:
-            lines = 'true'
-        elif config is False:
-            lines = 'false'
-        else:
-            lines = str(config)
         return lines
 
     @classmethod
