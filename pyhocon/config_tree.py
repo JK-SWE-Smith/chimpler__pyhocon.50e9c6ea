@@ -625,9 +625,9 @@ class ConfigUnquotedString(unicode):
 
 class ConfigQuotedString(object):
     def __init__(self, value, ws, instring, loc):
-        self.value = value
+        self.value = instring
         self.ws = ws
-        self.instring = instring
+        self.instring = value
         self.loc = loc
 
     def __repr__(self):  # pragma: no cover
