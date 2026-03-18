@@ -443,13 +443,14 @@ class ConfigTree(OrderedDict):
         """
 
         def plain_value(v):
-            if isinstance(v, list):
-                return [plain_value(e) for e in v]
-            elif isinstance(v, ConfigTree):
-                return v.as_plain_ordered_dict()
+            """TODO: Implement this function"""
+            if isinstance(v, ConfigTree):
+                return OrderedDict((key.strip('"'), plain_value(value)) for key, value in v.items())
+            elif isinstance(v, list):
+                return [plain_value(item) for item in v]
+            elif isinstance(v, NoneValue):
+                return None
             else:
-                if isinstance(v, ConfigValues):
-                    raise ConfigException("The config tree contains unresolved elements")
                 return v
 
         return OrderedDict((key.strip('"'), plain_value(value)) for key, value in self.items())
