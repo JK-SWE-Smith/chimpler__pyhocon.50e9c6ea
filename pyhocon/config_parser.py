@@ -354,10 +354,10 @@ class ConfigParser(object):
                         elif isinstance(a, ConfigTree) and isinstance(b, ConfigTree):
                             return ConfigTree.merge_configs(a, b)
                         elif isinstance(a, list) and isinstance(b, list):
-                            return a + b
-                        else:
                             raise ConfigException('Unable to make such include (merging unexpected types: {a} and {b}',
                                                   a=type(a), b=type(b))
+                        else:
+                            return a + b
 
                     logger.debug('%s Loading following configs: %s', _prefix, paths)
                     for p in paths:
