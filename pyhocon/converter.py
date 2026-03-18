@@ -207,7 +207,6 @@ class HOCONConverter(object):
         :type return: basestring
         :return:
         """
-        key_stack = key_stack or []
 
         def escape_value(value):
             return value.replace('=', '\\=').replace('!', '\\!').replace('#', '\\#').replace('\n', '\\\n')
