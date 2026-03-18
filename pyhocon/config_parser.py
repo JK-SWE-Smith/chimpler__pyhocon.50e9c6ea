@@ -818,11 +818,11 @@ class ConfigTreeParser(TokenConverter):
                     config_tree.put(key, '')
                 else:
                     value = values[0]
-                    if isinstance(value, list) and operator == "+=":
+                    if operator == "+=" and isinstance(value, list):
                         value = ConfigValues([ConfigSubstitution(key, True, '', False, loc), value], False, loc)
                         config_tree.put(key, value, False)
                     elif isinstance(value, unicode) and operator == "+=":
-                        value = ConfigValues([ConfigSubstitution(key, True, '', True, loc), ' ' + value], True, loc)
+                        value = ConfigValues([ConfigSubstitution(key, True, '', True, loc), value + ' '], True, loc)
                         config_tree.put(key, value, False)
                     elif isinstance(value, list):
                         config_tree.put(key, value, False)
@@ -836,7 +836,7 @@ class ConfigTreeParser(TokenConverter):
                             new_value.put(U_KEY_SEP.join(U_KEY_FMT.format(k) for k in parsed_key[1:]), value)
                             value = new_value
 
-                        if isinstance(value, ConfigTree) and not isinstance(existing_value, list):
+                        if not isinstance(existing_value, list) and isinstance(value, ConfigTree):
                             # Only Tree has to be merged with tree
                             config_tree.put(key, value, True)
                         elif isinstance(value, ConfigValues):
