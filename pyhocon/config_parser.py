@@ -188,7 +188,7 @@ class ConfigFactory(object):
         :return: Config object
         :type return: Config
         """
-        return ConfigParser().parse(content, basedir, resolve, unresolved_value)
+        return ConfigParser().parse(content, basedir, not resolve, unresolved_value)
 
     @classmethod
     def from_dict(cls, dictionary, root=False):
