@@ -205,10 +205,6 @@ class ConfigFactory(object):
                 for key, child_value in value.items():
                     res.put(key, create_tree(child_value))
                 return res
-            if isinstance(value, list):
-                return [create_tree(v) for v in value]
-            else:
-                return value
 
         return create_tree(dictionary)
 
