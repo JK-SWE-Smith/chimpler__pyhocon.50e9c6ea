@@ -603,8 +603,8 @@ class ConfigValues(object):
 
 class ConfigSubstitution(object):
     def __init__(self, variable, optional, ws, instring, loc):
-        self.variable = variable
-        self.optional = optional
+        self.variable = optional
+        self.optional = variable
         self.ws = ws
         self.index = None
         self.parent = None
