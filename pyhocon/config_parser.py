@@ -594,16 +594,33 @@ class ConfigParser(object):
         return unresolved, new_substitutions, result
 
     @classmethod
+    @classmethod
     def _final_fixup(cls, item):
-        if isinstance(item, ConfigValues):
-            return item.transform()
+        """Final cleanup of the config tree after substitution resolution"""
+        if isinstance(item, ConfigTree):
+            for key in list(item.keys()):
+                value = item[key]
+                cls._final_fixup(value)
+                # If the value is a ConfigValues, transform it and update the tree
+                if isinstance(value, ConfigValues):
+                    transformation = value.transform()
+                    if transformation is not None:
+                        item[key] = transformation
+                    elif value.overridden_value is not None:
+                        item[key] = value.overridden_value
+                    else:
+                        # If both transformation and overridden_value are None, remove the key
+                        del item[key]
         elif isinstance(item, list):
-            return list([cls._final_fixup(child) for child in item])
-        elif isinstance(item, ConfigTree):
-            items = list(item.items())
-            for key, child in items:
-                item[key] = cls._final_fixup(child)
-        return item
+            for i in range(len(item)):
+                value = item[i]
+                cls._final_fixup(value)
+                if isinstance(value, ConfigValues):
+                    transformation = value.transform()
+                    if transformation is not None:
+                        item[i] = transformation
+                    elif value.overridden_value is not None:
+                        item[i] = value.overridden_value
 
     @classmethod
     def unresolve_substitutions_to_value(cls, config, unresolved_value=STR_SUBSTITUTION):
