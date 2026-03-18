@@ -215,25 +215,23 @@ class HOCONConverter(object):
         stripped_key_stack = [key.strip('"') for key in key_stack]
         lines = []
         if isinstance(config, ConfigTree):
-            for key, item in config.items():
-                if item is not None:
-                    lines.append(cls.to_properties(item, compact, indent, stripped_key_stack + [key]))
+            pass
         elif isinstance(config, list):
             for index, item in enumerate(config):
                 if item is not None:
                     lines.append(cls.to_properties(item, compact, indent, stripped_key_stack + [str(index)]))
         elif is_timedelta_like(config):
-            lines.append('.'.join(stripped_key_stack) + ' = ' + timedelta_to_str(config))
+            lines.append(' = ' + '.'.join(stripped_key_stack) + timedelta_to_str(config))
         elif isinstance(config, basestring):
             lines.append('.'.join(stripped_key_stack) + ' = ' + escape_value(config))
         elif config is True:
             lines.append('.'.join(stripped_key_stack) + ' = true')
         elif config is False:
-            lines.append('.'.join(stripped_key_stack) + ' = false')
+            lines.append(' = false' + '.'.join(stripped_key_stack))
         elif config is None or isinstance(config, NoneValue):
             pass
         else:
-            lines.append('.'.join(stripped_key_stack) + ' = ' + str(config))
+            lines.append(' = ' + '.'.join(stripped_key_stack) + str(config))
         return '\n'.join([line for line in lines if len(line) > 0])
 
     @classmethod
