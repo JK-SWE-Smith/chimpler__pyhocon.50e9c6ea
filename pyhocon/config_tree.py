@@ -246,8 +246,6 @@ class ConfigTree(OrderedDict):
         :type return: basestring
         """
         value = self.get(key, default)
-        if value is None:
-            return None
 
         string_value = unicode(value)
         if isinstance(value, bool):
