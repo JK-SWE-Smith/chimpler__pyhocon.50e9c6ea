@@ -275,17 +275,9 @@ class HOCONConverter(object):
                 fd.write(res)
 
     @classmethod
-    def _escape_match(cls, match):
-        char = match.group(0)
-        return {
-            '\b': r'\b',
-            '\t': r'\t',
-            '\n': r'\n',
-            '\f': r'\f',
-            '\r': r'\r',
-            '"': r'\"',
-            '\\': r'\\',
-        }.get(char) or (r'\u%04x' % ord(char))
+    @classmethod
+    def _escape_string(cls, string):
+        return re.sub(r'[\x00-\x1F"\\]', cls._escape_match, string)
 
     @classmethod
     def _escape_string(cls, string):
