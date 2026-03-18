@@ -29,14 +29,22 @@ except ImportError:
 
 
 def convert_period(tokens):
-    period_value = int(tokens.value)
-    period_identifier = tokens.unit
-
-    period_unit = next((single_unit for single_unit, values
-                        in period_type_map.items()
-                        if period_identifier in values))
-
-    return period(period_value, period_unit)
+    """TODO: Implement this function"""
+    value = int(tokens['value'])
+    unit = tokens['unit']
+    
+    # Find the canonical unit name by looking through period_type_map
+    for canonical_unit, unit_variants in period_type_map.items():
+        if unit in unit_variants:
+            return (value, canonical_unit)
+    
+    # If not found in period_type_map, check optional_period_type_map
+    for canonical_unit, unit_variants in optional_period_type_map.items():
+        if unit in unit_variants:
+            return (value, canonical_unit)
+    
+    # Fallback (shouldn't reach here if parsing is correct)
+    return (value, unit)
 
 
 def period(period_value, period_unit):
