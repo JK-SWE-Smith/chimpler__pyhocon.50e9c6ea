@@ -520,7 +520,7 @@ class ConfigValues(object):
 
         def format_str(v, last=False):
             if isinstance(v, ConfigQuotedString):
-                return v.value + ('' if last else v.ws)
+                return v.value + (v.ws if last else '')
             else:
                 return '' if v is None else unicode(v)
 
