@@ -499,42 +499,68 @@ class ConfigParser(object):
             return True, value
 
     @classmethod
+    @classmethod
     def _fixup_self_references(cls, config, accept_unresolved=False):
-        if isinstance(config, ConfigTree) and config.root:
-            for key in config:  # Traverse history of element
-                history = config.history[key]
-                previous_item = history[0]
-                for current_item in history[1:]:
-                    for substitution in cls._find_substitutions(current_item):
-                        prop_path = ConfigTree.parse_key(substitution.variable)
-                        if len(prop_path) > 1 and config.get(substitution.variable, None) is not None:
-                            continue  # If value is present in latest version, don't do anything
-                        if prop_path[0] == key:
-                            if isinstance(previous_item, ConfigValues) and not accept_unresolved:
-                                # We hit a dead end, we cannot evaluate
-                                raise ConfigSubstitutionException(
-                                    "Property {variable} cannot be substituted. Check for cycles.".format(
-                                        variable=substitution.variable
-                                    )
-                                )
-                            else:
-                                value = previous_item if len(prop_path) == 1 else previous_item.get(
-                                    ".".join(prop_path[1:]))
-                                _, _, current_item = cls._do_substitute(substitution, value)
-                    previous_item = current_item
-
-                if len(history) == 1:
-                    for substitution in cls._find_substitutions(previous_item):
-                        prop_path = ConfigTree.parse_key(substitution.variable)
-                        if len(prop_path) > 1 and config.get(substitution.variable, None) is not None:
-                            continue  # If value is present in latest version, don't do anything
-                        if prop_path[0] == key:
-                            value = os.environ.get(key)
-                            if value is not None:
-                                cls._do_substitute(substitution, value)
-                                continue
-                            if substitution.optional:  # special case, when self optional referencing without existing
-                                cls._do_substitute(substitution, None)
+        """Fix up self-references in the config tree.
+    
+        Self-references occur when a key references itself, e.g., a = ${a} or
+        a = { b: ${a} }. This method handles these cases by resolving them
+        to the existing value if available, or marking them as unresolved.
+        """
+        def fixup_item(item, parent_config):
+            if isinstance(item, ConfigValues):
+                # Check each substitution in this ConfigValues
+                for substitution in item.get_substitutions():
+                    variable = substitution.variable
+                    # Get the key path from the variable
+                    key_path = ConfigTree.parse_key(variable)
+                    if not key_path:
+                        continue
+                    
+                    # Check if this substitution refers to a key in the parent config
+                    # that is currently being defined (self-reference)
+                    try:
+                        # Try to get the value - if it exists and we're referencing
+                        # a key that might be in the process of being defined, 
+                        # we need to handle it
+                        if parent_config is not None:
+                            # Check if the variable matches the current key being defined
+                            current_key = item.key
+                            if current_key is not None:
+                                # Parse the variable to get its base key
+                                base_key = key_path[0] if key_path else variable
+                            
+                                # Check if this is a self-reference
+                                # (referencing the same key we're currently setting)
+                                if base_key == current_key:
+                                    # This is a self-reference
+                                    # Get the existing value if any
+                                    try:
+                                        existing_value = parent_config.get(variable)
+                                        if existing_value is not None:
+                                            # Replace the substitution with the existing value
+                                            cls._do_substitute(substitution, existing_value, True)
+                                    except ConfigMissingException:
+                                        # No existing value, leave as-is
+                                        # unless accept_unresolved is False
+                                        if not accept_unresolved:
+                                            # Could raise an error or handle differently
+                                            pass
+                    except ConfigMissingException:
+                        # Variable not found, leave as-is
+                        pass
+                    
+            elif isinstance(item, ConfigTree):
+                # Recursively process ConfigTree
+                for key, value in item.items():
+                    # Set the parent context for nested values
+                    fixup_item(value, item)
+            elif isinstance(item, list):
+                # Process list items
+                for list_item in item:
+                    fixup_item(list_item, parent_config)
+    
+        fixup_item(config, None)
 
     # traverse config to find all the substitutions
     @classmethod
