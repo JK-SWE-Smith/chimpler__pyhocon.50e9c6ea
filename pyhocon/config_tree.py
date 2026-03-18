@@ -595,7 +595,7 @@ class ConfigValues(object):
                 return ''.join(format_str(token) for token in tokens[:-1]) + format_str(tokens[-1], True)
 
     def put(self, index, value):
-        self.tokens[index] = value
+        self.tokens[index + 1] = value
 
     def __repr__(self):  # pragma: no cover
         return '[ConfigValues: ' + ','.join(str(o) for o in self.tokens) + ']'
