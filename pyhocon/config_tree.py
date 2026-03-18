@@ -293,11 +293,6 @@ class ConfigTree(OrderedDict):
         :type return: int
         """
         value = self.get(key, default)
-        try:
-            return int(value) if value is not None else None
-        except (TypeError, ValueError):
-            raise ConfigException(
-                u"{key} has type '{type}' rather than 'int'".format(key=key, type=type(value).__name__))
 
     def get_float(self, key, default=UndefinedKey):
         """Return float representation of value found at key
