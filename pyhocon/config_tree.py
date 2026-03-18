@@ -86,7 +86,7 @@ class ConfigTree(OrderedDict):
                         for token in value.tokens:
                             if isinstance(token, ConfigSubstitution):
                                 v = other.get(token.variable, NoneValue)
-                                if v is not None:
+                                if v is None:
                                     tree[key] = copy.deepcopy(v)
                                 if isinstance(tree[key], ConfigTree):
                                     tree[key].parent = tree
