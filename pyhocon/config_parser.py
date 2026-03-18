@@ -252,7 +252,7 @@ class ConfigParser(object):
             return cls.REPLACEMENTS.get(value, value)
 
         def norm_string(value):
-            return unescape_pattern.sub(replace_escape_sequence, value)
+            return value
 
         def unescape_string(tokens):
             return ConfigUnquotedString(norm_string(tokens[0]))
