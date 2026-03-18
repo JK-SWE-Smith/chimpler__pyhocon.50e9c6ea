@@ -316,61 +316,6 @@ class ConfigParser(object):
                 else:
                     file = value
 
-            if url is not None:
-                logger.debug('Loading config from url %s', url)
-                obj = ConfigFactory.parse_URL(
-                    url,
-                    resolve=False,
-                    required=required,
-                    unresolved_value=NO_SUBSTITUTION
-                )
-            elif file is not None:
-                path = file if basedir is None else os.path.join(basedir, file)
-
-                def _make_prefix(path):
-                    return ('<root>' if path is None else '[%s]' % path).ljust(55).replace('\\', '/')
-
-                _prefix = _make_prefix(path)
-
-                def _load(path):
-                    _prefix = _make_prefix(path)
-                    logger.debug('%s Loading config from file %r', _prefix, path)
-                    obj = ConfigFactory.parse_file(
-                        path,
-                        resolve=False,
-                        required=required,
-                        unresolved_value=NO_SUBSTITUTION
-                    )
-                    logger.debug('%s Result: %s', _prefix, obj)
-                    return obj
-
-                if '*' in path or '?' in path:
-                    paths = glob(path, recursive=True)
-                    obj = None
-
-                    def _merge(a, b):
-                        if a is None or b is None:
-                            return a or b
-                        elif isinstance(a, ConfigTree) and isinstance(b, ConfigTree):
-                            return ConfigTree.merge_configs(a, b)
-                        elif isinstance(a, list) and isinstance(b, list):
-                            return a + b
-                        else:
-                            raise ConfigException('Unable to make such include (merging unexpected types: {a} and {b}',
-                                                  a=type(a), b=type(b))
-
-                    logger.debug('%s Loading following configs: %s', _prefix, paths)
-                    for p in paths:
-                        obj = _merge(obj, _load(p))
-                    logger.debug('%s Result: %s', _prefix, obj)
-
-                else:
-                    logger.debug('%s Loading single config: %s', _prefix, path)
-                    obj = _load(path)
-
-            else:
-                raise ConfigException('No file or URL specified at: {loc}: {instring}', loc=loc, instring=instring)
-
             return ConfigInclude(obj if isinstance(obj, list) else obj.items())
 
         @contextlib.contextmanager
@@ -452,14 +397,6 @@ class ConfigParser(object):
                     list_expr | root_dict_expr | inside_root_dict_expr) + ZeroOrMore(
                 comment_eol | eol_comma)
             config = config_expr.parseString(content, parseAll=True)[0]
-
-            if resolve:
-                allow_unresolved = resolve and unresolved_value is not DEFAULT_SUBSTITUTION \
-                                   and unresolved_value is not MANDATORY_SUBSTITUTION
-                has_unresolved = cls.resolve_substitutions(config, allow_unresolved)
-                if has_unresolved and unresolved_value is MANDATORY_SUBSTITUTION:
-                    raise ConfigSubstitutionException(
-                        'resolve cannot be set to True and unresolved_value to MANDATORY_SUBSTITUTION')
 
             if unresolved_value is not NO_SUBSTITUTION and unresolved_value is not DEFAULT_SUBSTITUTION:
                 cls.unresolve_substitutions_to_value(config, unresolved_value)
