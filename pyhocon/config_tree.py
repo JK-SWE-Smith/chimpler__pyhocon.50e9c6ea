@@ -419,11 +419,6 @@ class ConfigTree(OrderedDict):
         :param resolve: resolve substitutions
         :return: new config with fallback on config
         """
-        if isinstance(config, ConfigTree):
-            result = ConfigTree.merge_configs(copy.deepcopy(config), copy.deepcopy(self))
-        else:
-            from . import ConfigFactory
-            result = ConfigTree.merge_configs(ConfigFactory.parse_file(config, resolve=False), copy.deepcopy(self))
 
         if resolve:
             from . import ConfigParser
