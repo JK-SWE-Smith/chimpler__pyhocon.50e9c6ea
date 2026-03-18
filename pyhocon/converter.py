@@ -219,7 +219,7 @@ class HOCONConverter(object):
                 if item is not None:
                     lines.append(cls.to_properties(item, compact, indent, stripped_key_stack + [key]))
         elif isinstance(config, list):
-            for index, item in enumerate(config):
+            for index, item in enumerate(config, start=1):
                 if item is not None:
                     lines.append(cls.to_properties(item, compact, indent, stripped_key_stack + [str(index)]))
         elif is_timedelta_like(config):
