@@ -786,9 +786,9 @@ class ConfigTreeParser(TokenConverter):
     """
 
     def __init__(self, expr=None, root=False):
+        """TODO: Implement this function"""
         super(ConfigTreeParser, self).__init__(expr)
         self.root = root
-        self.saveAsList = True
 
     def postParse(self, instring, loc, token_list):
         """Create ConfigTree from tokens
@@ -798,55 +798,20 @@ class ConfigTreeParser(TokenConverter):
         :param token_list:
         :return:
         """
-        config_tree = ConfigTree(root=self.root)
-        for element in token_list:
-            expanded_tokens = element.tokens if isinstance(element, ConfigInclude) else [element]
-
-            for tokens in expanded_tokens:
-                # key, value1 (optional), ...
-                key = tokens[0].strip()
-                operator = '='
-                if len(tokens) == 3 and tokens[1].strip() in [':', '=', '+=']:
-                    operator = tokens[1].strip()
-                    values = tokens[2:]
-                elif len(tokens) == 2:
-                    values = tokens[1:]
-                else:
-                    raise ParseSyntaxException("Unknown tokens {tokens} received".format(tokens=tokens))
-                # empty string
-                if len(values) == 0:
-                    config_tree.put(key, '')
-                else:
-                    value = values[0]
-                    if isinstance(value, list) and operator == "+=":
-                        value = ConfigValues([ConfigSubstitution(key, True, '', False, loc), value], False, loc)
-                        config_tree.put(key, value, False)
-                    elif isinstance(value, unicode) and operator == "+=":
-                        value = ConfigValues([ConfigSubstitution(key, True, '', True, loc), ' ' + value], True, loc)
-                        config_tree.put(key, value, False)
-                    elif isinstance(value, list):
-                        config_tree.put(key, value, False)
-                    else:
-                        existing_value = config_tree.get(key, None)
-                        parsed_key = ConfigTree.parse_key(key)
-                        key = parsed_key[0]
-                        if len(parsed_key) > 1:
-                            # Special case when the key contains path (i.e., `x.y = v`)
-                            new_value = ConfigTree()
-                            new_value.put(U_KEY_SEP.join(U_KEY_FMT.format(k) for k in parsed_key[1:]), value)
-                            value = new_value
-
-                        if isinstance(value, ConfigTree) and not isinstance(existing_value, list):
-                            # Only Tree has to be merged with tree
-                            config_tree.put(key, value, True)
-                        elif isinstance(value, ConfigValues):
-                            conf_value = value
-                            value.parent = config_tree
-                            value.key = key
-                            if isinstance(existing_value, list) or isinstance(existing_value, ConfigTree):
-                                config_tree.put(key, conf_value, True)
-                            else:
-                                config_tree.put(key, conf_value, False)
-                        else:
-                            config_tree.put(key, value, False)
-        return config_tree
+        """TODO: Implement this function"""
+        result = ConfigTree(root=self.root)
+        
+        for token in token_list:
+            if isinstance(token, ConfigInclude):
+                # Merge include tokens into the config tree
+                for key, value in token.tokens:
+                    result[key] = value
+            elif isinstance(token, list) and len(token) >= 2:
+                # This is a Group from assign_expr: [key, value]
+                key = token[0]
+                value = token[1] if len(token) > 1 else None
+                if isinstance(key, ConfigQuotedString):
+                    key = key.value
+                result[key] = value
+        
+        return result
