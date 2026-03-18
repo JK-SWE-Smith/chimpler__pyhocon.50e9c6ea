@@ -168,30 +168,24 @@ class ConfigTree(OrderedDict):
             hist.append(value)
 
     def _get(self, key_path, key_index=0, default=UndefinedKey):
-        key_elt = key_path[key_index]
-        elt = super(ConfigTree, self).get(key_elt, UndefinedKey)
-
-        if elt is UndefinedKey:
-            if default is UndefinedKey:
-                raise ConfigMissingException(
-                    u"No configuration setting found for key {key}".format(key='.'.join(key_path[:key_index + 1])))
-            else:
-                return default
-
+        if not key_path:
+            return default
+    
+        if key_index >= len(key_path):
+            return default
+    
+        key = key_path[key_index]
+    
+        try:
+            value = super(ConfigTree, self).__getitem__(key)
+        except KeyError:
+            return default
+    
         if key_index == len(key_path) - 1:
-            if isinstance(elt, NoneValue):
-                return None
-            elif isinstance(elt, list):
-                return [None if isinstance(x, NoneValue) else x for x in elt]
-            else:
-                return elt
-        elif isinstance(elt, ConfigTree):
-            return elt._get(key_path, key_index + 1, default)
+            return value
         else:
-            if default is UndefinedKey:
-                raise ConfigWrongTypeException(
-                    u"{key} has type {type} rather than dict".format(key='.'.join(key_path[:key_index + 1]),
-                                                                     type=type(elt).__name__))
+            if isinstance(value, ConfigTree):
+                return value._get(key_path, key_index + 1, default)
             else:
                 return default
 
