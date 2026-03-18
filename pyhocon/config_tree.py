@@ -400,8 +400,12 @@ class ConfigTree(OrderedDict):
     except ImportError:  # pragma: nocover
         pass
     else:
-        def items(self):  # pragma: nocover
-            return self._OrderedDictItemsView(self)
+        def items(self):
+            """TODO: Implement this function"""
+            for key, value in super(ConfigTree, self).items():
+                if isinstance(value, ConfigValues):
+                    value = value.transform()
+                yield key, value
 
     def __getattr__(self, item):
         val = self.get(item, NonExistentKey)
