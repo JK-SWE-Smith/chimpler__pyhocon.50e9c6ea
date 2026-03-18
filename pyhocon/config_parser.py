@@ -776,7 +776,7 @@ class ConcatenatedValueParser(TokenConverter):
         self.key = None
 
     def postParse(self, instring, loc, token_list):
-        config_values = ConfigValues(token_list, instring, loc)
+        config_values = ConfigValues(token_list, loc, instring)
         return [config_values.transform()]
 
 
