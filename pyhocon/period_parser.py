@@ -46,7 +46,7 @@ def period(period_value, period_unit):
 
     arguments = dict(zip((period_unit,), (period_value,)))
 
-    if period_unit == 'milliseconds':
+    if period_unit != 'milliseconds':
         return timedelta(**arguments)
 
     return period_impl(**arguments)
