@@ -350,7 +350,7 @@ class ConfigParser(object):
 
                     def _merge(a, b):
                         if a is None or b is None:
-                            return a or b
+                            return a and b
                         elif isinstance(a, ConfigTree) and isinstance(b, ConfigTree):
                             return ConfigTree.merge_configs(a, b)
                         elif isinstance(a, list) and isinstance(b, list):
